@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Blob dekorasi untuk header dashboard peserta.
+    Setiap <item> adalah ellipse yang di-offset ke sudut supaya keliatan
+    seperti blob yang "mengintip" dari tepi — dasar putih/cream tetap dominan.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Base: putih cream -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FAF8FB" />
+        </shape>
+    </item>
+
+    <!-- Blob 1: mauve — sudut kanan atas -->
+    <item
+        android:top="-80dp"
+        android:right="-60dp"
+        android:bottom="0dp"
+        android:left="0dp">
+        <shape android:shape="oval">
+            <solid android:color="#D4C4DF" />
+            <size android:width="180dp" android:height="180dp" />
+        </shape>
+    </item>
+
+    <!-- Blob 2: biru pastel — sudut kanan atas (sedikit lebih kecil, offset berbeda) -->
+    <item
+        android:top="-40dp"
+        android:right="-90dp"
+        android:bottom="0dp"
+        android:left="0dp">
+        <shape android:shape="oval">
+            <solid android:color="#B8D4E8" />
+            <size android:width="140dp" android:height="140dp" />
+        </shape>
+    </item>
+
+    <!-- Blob 3: teal — sudut kiri bawah -->
+    <item
+        android:top="0dp"
+        android:right="0dp"
+        android:bottom="-70dp"
+        android:left="-70dp">
+        <shape android:shape="oval">
+            <solid android:color="#A8D0C8" />
+            <size android:width="160dp" android:height="160dp" />
+        </shape>
+    </item>
+
+    <!-- Blob 4: salem — sudut kiri bawah (overlap teal) -->
+    <item
+        android:top="0dp"
+        android:right="0dp"
+        android:bottom="-90dp"
+        android:left="-30dp">
+        <shape android:shape="oval">
+            <solid android:color="#E8B8B0" />
+            <size android:width="120dp" android:height="120dp" />
+        </shape>
+    </item>
+
+    <!-- Blob 5: amber — tengah atas, kecil, sebagai aksen -->
+    <item
+        android:top="-50dp"
+        android:right="0dp"
+        android:bottom="0dp"
+        android:left="-20dp">
+        <shape android:shape="oval">
+            <solid android:color="#E8D0A8" />
+            <size android:width="100dp" android:height="100dp" />
+        </shape>
+    </item>
+
+</layer-list>

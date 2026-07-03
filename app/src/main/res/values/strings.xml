@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Experivent</string>
+
+    <!-- Auth -->
+    <string name="pilih_role">Pilih Role</string>
+    <string name="sebagai_penyelenggara">Masuk sebagai Penyelenggara</string>
+    <string name="sebagai_peserta">Masuk sebagai Peserta</string>
+    <string name="daftar_akun">Daftar Akun</string>
+    <string name="sudah_punya_akun">Sudah punya akun? Login</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+    <string name="login">Login</string>
+    <string name="logout">Logout</string>
+
+    <!-- Form labels -->
+    <string name="nama_lengkap">Nama Lengkap</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="konfirmasi_password">Konfirmasi Password</string>
+    <string name="no_telp">Nomor Telepon</string>
+
+    <!-- General -->
+    <string name="simpan">Simpan</string>
+    <string name="batal">Batal</string>
+    <string name="hapus">Hapus</string>
+    <string name="edit">Edit</string>
+    <string name="lihat_semua">Lihat Semua</string>
+    <string name="tidak_ada_data">Belum ada data</string>
+    <string name="loading">Memuat\u2026</string>
+
+    <!-- Status label -->
+    <string name="status_upcoming">Upcoming</string>
+    <string name="status_berlangsung">Berlangsung</string>
+    <string name="status_berakhir">Berakhir</string>
+    <string name="status_menunggu">Menunggu Konfirmasi</string>
+    <string name="status_disetujui">Disetujui</string>
+    <string name="status_ditolak">Ditolak</string>
+    <string name="status_hadir">Hadir</string>
+
+    <!-- Disclaimer pembayaran -->
+    <string name="disclaimer_bayar">⚠️ Perhatian: Event berbayar tidak dapat dibatalkan setelah pendaftaran dikirim. Pastikan kamu sudah melakukan transfer dan mengupload bukti yang benar.</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_channel_id">experivent_notif</string>
+    <string name="notif_channel_name">Notifikasi Experivent</string>
+</resources>

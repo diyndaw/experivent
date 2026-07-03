@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "680480865169",
+    "project_id": "project-skr-b4116",
+    "storage_bucket": "project-skr-b4116.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:680480865169:android:1b7f4e8b25a3bea9807830",
+        "android_client_info": {
+          "package_name": "com.example.experivent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPHqwqcD3Bc_ry1pHqMyPDZZLi_vZ56jI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

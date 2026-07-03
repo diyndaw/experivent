@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Experivent"
+        android:usesCleartextTraffic="true">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+
+        <!-- Splash -->
+        <activity
+            android:name=".ui.auth.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Experivent.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Auth -->
+        <activity android:name=".ui.auth.PilihRoleActivity" android:exported="false" />
+        <activity android:name=".ui.auth.DaftarActivity" android:exported="false" />
+        <activity android:name=".ui.auth.LoginActivity" android:exported="false" />
+
+        <!-- Penyelenggara -->
+        <activity android:name=".ui.penyelenggara.DashboardPenyelenggaraActivity" android:exported="false" />
+        <activity android:name=".ui.penyelenggara.TambahEventActivity" android:exported="false" />
+        <activity android:name=".ui.penyelenggara.DetailEventPenyelenggaraActivity" android:exported="false" />
+        <activity android:name=".ui.penyelenggara.ScanQrActivity" android:exported="false" />
+        <activity android:name=".ui.penyelenggara.ProfilPenyelenggaraFragment" android:exported="false" />
+        <activity android:name=".ui.penyelenggara.NotifikasiPenyelenggaraFragment" android:exported="false" />
+
+        <!-- Peserta -->
+        <activity android:name=".ui.peserta.DashboardPesertaActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.DetailEventPesertaActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.DaftarEventActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.TiketQrActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.HistoryEventActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.RatingUlasanActivity" android:exported="false" />
+        <activity android:name=".ui.peserta.NotifikasiPesertaFragment" android:exported="false" />
+        <activity android:name=".ui.peserta.ProfilPesertaFragment" android:exported="false" />
+
+        <!-- FCM Service -->
+        <service
+            android:name=".util.ExperiventFcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- FileProvider untuk ImagePicker -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

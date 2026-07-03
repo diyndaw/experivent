@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_page">
+
+    <!-- Summary bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvTotalDaftar"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/primary" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Total Daftar" android:textColor="@color/text_secondary" android:textSize="11sp" />
+        </LinearLayout>
+
+        <View android:layout_width="1dp" android:layout_height="match_parent"
+            android:background="@color/divider" />
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvTotalMenunggu"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/status_menunggu" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Menunggu" android:textColor="@color/text_secondary" android:textSize="11sp" />
+        </LinearLayout>
+
+        <View android:layout_width="1dp" android:layout_height="match_parent"
+            android:background="@color/divider" />
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/tvTotalHadir"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/status_hadir" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Hadir" android:textColor="@color/text_secondary" android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Filter + tombol export PDF -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingVertical="6dp"
+        android:paddingEnd="8dp">
+
+        <HorizontalScrollView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFilter"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp" app:singleSelection="true">
+                <com.google.android.material.chip.Chip android:id="@+id/chipSemua"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Semua" android:checked="true"
+                    style="@style/Widget.MaterialComponents.Chip.Filter" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipMenunggu"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Menunggu" style="@style/Widget.MaterialComponents.Chip.Filter" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipDisetujui"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Disetujui" style="@style/Widget.MaterialComponents.Chip.Filter" />
+                <com.google.android.material.chip.Chip android:id="@+id/chipHadir"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Hadir" style="@style/Widget.MaterialComponents.Chip.Filter" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <!-- Tombol Export PDF -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExportPdf"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PDF"
+            android:textSize="11sp"
+            android:paddingHorizontal="12dp"
+            app:icon="@android:drawable/ic_menu_share"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPeserta"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingTop="8dp"
+        android:clipToPadding="false" />
+
+    <LinearLayout android:id="@+id/layoutEmpty"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center"
+        android:orientation="vertical" android:visibility="gone" android:padding="48dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="👥" android:textSize="48sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="Belum ada peserta"
+            android:textColor="@color/text_secondary" android:textSize="14sp" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabScan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="Scan QR Absensi"
+        app:icon="@android:drawable/ic_menu_camera"
+        app:backgroundTint="@color/status_berlangsung" />
+
+</LinearLayout>
