@@ -3,7 +3,6 @@ package com.example.experivent.model;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
-import com.example.experivent.model.FormField;
 
 public class Event {
     private String eventId;
@@ -23,37 +22,37 @@ public class Event {
     private int terdaftar;
     private boolean berbayar;
     private long hargaTiket;
-    private boolean adaEarlyBird;
-    private long hargaEarlyBird;
-    private long batasEarlyBird;
     private String bannerUrl;
     private String qrisUrl;
     private String noRekening;
     private String namaRekening;
+
+    private String statusAdmin;   // "menunggu_review" | "disetujui_admin" | "ditolak_admin"
+    private String catatanAdmin;  // alasan penolakan dari admin
+    public String getStatusAdmin() { return statusAdmin; }
+    public void setStatusAdmin(String v) { statusAdmin = v; }
+    public String getCatatanAdmin() { return catatanAdmin; }
+    public void setCatatanAdmin(String v) { catatanAdmin = v; }
+
     private double ratingRataRata;
     private int jumlahRating;
     private long createdAt;
-    private List<String> coAdminUids;
     private List<FormField> formFields;
-
-    public List<FormField> getFormFields() { return formFields; }
-    public void setFormFields(List<FormField> v) { formFields = v; }
+    private List<MetodePembayaran> metodePembayaran;
 
     public Event() {
-        this.coAdminUids    = new ArrayList<>();
         this.terdaftar      = 0;
         this.ratingRataRata = 0;
         this.jumlahRating   = 0;
     }
 
     // ── Helper status ─────────────────────────────────────────
-
     public String getStatus() {
         long now             = System.currentTimeMillis();
         long tsMulaiAktual   = gabungTanggalJam(tanggalMulai, jamMulai);
         long tsSelesaiAktual = gabungTanggalJam(tanggalSelesai, jamSelesai);
 
-        if (now < tsMulaiAktual)   return "upcoming";
+        if (now < tsMulaiAktual)    return "upcoming";
         if (now <= tsSelesaiAktual) return "berlangsung";
         return "berakhir";
     }
@@ -64,7 +63,6 @@ public class Event {
             String[] parts = jam.split(":");
             int hour = Integer.parseInt(parts[0]);
             int min  = Integer.parseInt(parts[1]);
-
             Calendar cal = Calendar.getInstance();
             cal.setTimeInMillis(tanggalMs);
             cal.set(Calendar.HOUR_OF_DAY, hour);
@@ -81,71 +79,57 @@ public class Event {
         return terdaftar < kuota;
     }
 
-    public long getHargaAktif() {
-        long now = System.currentTimeMillis();
-        if (adaEarlyBird && now < batasEarlyBird) return hargaEarlyBird;
-        return hargaTiket;
-    }
-
-    public boolean isEarlyBirdAktif() {
-        return adaEarlyBird && System.currentTimeMillis() < batasEarlyBird;
-    }
-
-    // ── Getters & Setters ────────────────────────────────────
+    // ── Getters & Setters ─────────────────────────────────────
     public String getEventId() { return eventId; }
-    public void setEventId(String eventId) { this.eventId = eventId; }
+    public void setEventId(String v) { eventId = v; }
     public String getPenyelenggaraUid() { return penyelenggaraUid; }
-    public void setPenyelenggaraUid(String penyelenggaraUid) { this.penyelenggaraUid = penyelenggaraUid; }
+    public void setPenyelenggaraUid(String v) { penyelenggaraUid = v; }
     public String getNamaPenyelenggara() { return namaPenyelenggara; }
-    public void setNamaPenyelenggara(String namaPenyelenggara) { this.namaPenyelenggara = namaPenyelenggara; }
+    public void setNamaPenyelenggara(String v) { namaPenyelenggara = v; }
     public String getNamaEvent() { return namaEvent; }
-    public void setNamaEvent(String namaEvent) { this.namaEvent = namaEvent; }
+    public void setNamaEvent(String v) { namaEvent = v; }
     public String getDeskripsi() { return deskripsi; }
-    public void setDeskripsi(String deskripsi) { this.deskripsi = deskripsi; }
+    public void setDeskripsi(String v) { deskripsi = v; }
     public String getKategori() { return kategori; }
-    public void setKategori(String kategori) { this.kategori = kategori; }
+    public void setKategori(String v) { kategori = v; }
     public String getLokasi() { return lokasi; }
-    public void setLokasi(String lokasi) { this.lokasi = lokasi; }
+    public void setLokasi(String v) { lokasi = v; }
     public double getLatitude() { return latitude; }
-    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public void setLatitude(double v) { latitude = v; }
     public double getLongitude() { return longitude; }
-    public void setLongitude(double longitude) { this.longitude = longitude; }
+    public void setLongitude(double v) { longitude = v; }
     public long getTanggalMulai() { return tanggalMulai; }
-    public void setTanggalMulai(long tanggalMulai) { this.tanggalMulai = tanggalMulai; }
+    public void setTanggalMulai(long v) { tanggalMulai = v; }
     public long getTanggalSelesai() { return tanggalSelesai; }
-    public void setTanggalSelesai(long tanggalSelesai) { this.tanggalSelesai = tanggalSelesai; }
+    public void setTanggalSelesai(long v) { tanggalSelesai = v; }
     public String getJamMulai() { return jamMulai; }
-    public void setJamMulai(String jamMulai) { this.jamMulai = jamMulai; }
+    public void setJamMulai(String v) { jamMulai = v; }
     public String getJamSelesai() { return jamSelesai; }
-    public void setJamSelesai(String jamSelesai) { this.jamSelesai = jamSelesai; }
+    public void setJamSelesai(String v) { jamSelesai = v; }
     public int getKuota() { return kuota; }
-    public void setKuota(int kuota) { this.kuota = kuota; }
+    public void setKuota(int v) { kuota = v; }
     public int getTerdaftar() { return terdaftar; }
-    public void setTerdaftar(int terdaftar) { this.terdaftar = terdaftar; }
+    public void setTerdaftar(int v) { terdaftar = v; }
     public boolean isBerbayar() { return berbayar; }
-    public void setBerbayar(boolean berbayar) { this.berbayar = berbayar; }
+    public void setBerbayar(boolean v) { berbayar = v; }
     public long getHargaTiket() { return hargaTiket; }
-    public void setHargaTiket(long hargaTiket) { this.hargaTiket = hargaTiket; }
-    public boolean isAdaEarlyBird() { return adaEarlyBird; }
-    public void setAdaEarlyBird(boolean adaEarlyBird) { this.adaEarlyBird = adaEarlyBird; }
-    public long getHargaEarlyBird() { return hargaEarlyBird; }
-    public void setHargaEarlyBird(long hargaEarlyBird) { this.hargaEarlyBird = hargaEarlyBird; }
-    public long getBatasEarlyBird() { return batasEarlyBird; }
-    public void setBatasEarlyBird(long batasEarlyBird) { this.batasEarlyBird = batasEarlyBird; }
+    public void setHargaTiket(long v) { hargaTiket = v; }
     public String getBannerUrl() { return bannerUrl; }
-    public void setBannerUrl(String bannerUrl) { this.bannerUrl = bannerUrl; }
+    public void setBannerUrl(String v) { bannerUrl = v; }
     public String getQrisUrl() { return qrisUrl; }
-    public void setQrisUrl(String qrisUrl) { this.qrisUrl = qrisUrl; }
+    public void setQrisUrl(String v) { qrisUrl = v; }
     public String getNoRekening() { return noRekening; }
-    public void setNoRekening(String noRekening) { this.noRekening = noRekening; }
+    public void setNoRekening(String v) { noRekening = v; }
     public String getNamaRekening() { return namaRekening; }
-    public void setNamaRekening(String namaRekening) { this.namaRekening = namaRekening; }
+    public void setNamaRekening(String v) { namaRekening = v; }
     public double getRatingRataRata() { return ratingRataRata; }
-    public void setRatingRataRata(double ratingRataRata) { this.ratingRataRata = ratingRataRata; }
+    public void setRatingRataRata(double v) { ratingRataRata = v; }
     public int getJumlahRating() { return jumlahRating; }
-    public void setJumlahRating(int jumlahRating) { this.jumlahRating = jumlahRating; }
+    public void setJumlahRating(int v) { jumlahRating = v; }
     public long getCreatedAt() { return createdAt; }
-    public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
-    public List<String> getCoAdminUids() { return coAdminUids; }
-    public void setCoAdminUids(List<String> coAdminUids) { this.coAdminUids = coAdminUids; }
+    public void setCreatedAt(long v) { createdAt = v; }
+    public List<FormField> getFormFields() { return formFields; }
+    public void setFormFields(List<FormField> v) { formFields = v; }
+    public List<MetodePembayaran> getMetodePembayaran() { return metodePembayaran; }
+    public void setMetodePembayaran(List<MetodePembayaran> v) { metodePembayaran = v; }
 }

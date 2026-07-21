@@ -1,13 +1,8 @@
 package com.example.experivent.ui.penyelenggara;
 
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.app.ProgressDialog;
-import android.provider.MediaStore;
-
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -23,19 +18,21 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.widget.AutoCompleteTextView;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 
 import com.bumptech.glide.Glide;
 import com.example.experivent.R;
 import com.example.experivent.adapter.FormFieldAdapter;
+import com.example.experivent.adapter.MetodePembayaranAdapter;
 import com.example.experivent.databinding.ActivityTambahEventBinding;
 import com.example.experivent.model.Event;
 import com.example.experivent.model.FormField;
+import com.example.experivent.model.MetodePembayaran;
 import com.example.experivent.util.CloudinaryHelper;
 import com.example.experivent.util.Konstanta;
 import com.github.dhaval2404.imagepicker.ImagePicker;
@@ -70,24 +67,19 @@ public class TambahEventActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
     private Uri uriBanner, uriQris;
-    private long tsMulai, tsSelesai, tsBatasEB;
+    private long tsMulai, tsSelesai;
     private double latTerpilih = 0, lngTerpilih = 0;
 
-    // Mode edit
     private String editEventId = null;
     private Event  editEvent   = null;
     private boolean modeEdit   = false;
-    private static final int PICK_BUKTI = 1001;
 
-    private Uri buktiUri;
-    private String buktiBayarUrl = "";
-    private ProgressDialog progressDialog;
-
-    // Dynamic form fields
     private final List<FormField> listFormField = new ArrayList<>();
     private FormFieldAdapter formFieldAdapter;
 
-    // Tipe label untuk dropdown di dialog
+    private final List<MetodePembayaran> listMetode = new ArrayList<>();
+    private MetodePembayaranAdapter metodeAdapter;
+
     private static final String[] TIPE_LABELS = {
             "Teks", "Pilihan Tunggal (Dropdown)", "Pilihan Ganda (Checkbox)", "Tanggal Lahir"
     };
@@ -137,16 +129,84 @@ public class TambahEventActivity extends AppCompatActivity {
 
         setupKategori();
         setupToggleBerbayar();
-        setupToggleEarlyBird();
         setupDateTimePicker();
         setupImagePicker();
         setupCariLokasi();
         setupFormBuilder();
+        setupMetodePembayaran();
 
         binding.btnSimpan.setText(modeEdit ? "Simpan Perubahan" : "Simpan Event");
         binding.btnSimpan.setOnClickListener(v -> simpanEvent());
 
         if (modeEdit) muatDataEdit();
+    }
+
+    // ── Metode Pembayaran ──────────────────────────────────────────
+    private void setupMetodePembayaran() {
+        metodeAdapter = new MetodePembayaranAdapter(this, listMetode, true);
+        metodeAdapter.setOnHapusListener(pos -> {
+            listMetode.remove(pos);
+            metodeAdapter.notifyDataSetChanged();
+            updateInfoMetode();
+        });
+        binding.rvMetodePembayaran.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvMetodePembayaran.setAdapter(metodeAdapter);
+        binding.rvMetodePembayaran.setNestedScrollingEnabled(false);
+        binding.btnTambahMetode.setOnClickListener(v -> tampilkanDialogMetode());
+    }
+
+    private void updateInfoMetode() {
+        if (listMetode.isEmpty()) {
+            binding.tvInfoMetode.setText("Wajib tambahkan minimal 1 metode");
+            binding.tvInfoMetode.setTextColor(getColor(R.color.rose));
+        } else {
+            binding.tvInfoMetode.setText(listMetode.size() + " metode ditambahkan");
+            binding.tvInfoMetode.setTextColor(getColor(R.color.status_berlangsung));
+        }
+    }
+
+    private void tampilkanDialogMetode() {
+        int dp12 = Math.round(12 * getResources().getDisplayMetrics().density);
+
+        android.widget.EditText etPlatform = new android.widget.EditText(this);
+        etPlatform.setHint("Platform (contoh: BCA, GoPay, OVO)");
+        etPlatform.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+
+        android.widget.EditText etNomor = new android.widget.EditText(this);
+        etNomor.setHint("Nomor Rekening / ID E-Wallet");
+        etNomor.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+
+        android.widget.EditText etNama = new android.widget.EditText(this);
+        etNama.setHint("Atas Nama");
+        etNama.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp12 * 2, dp12, dp12 * 2, dp12);
+        container.addView(etPlatform);
+        container.addView(etNomor);
+        container.addView(etNama);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Tambah Metode Pembayaran")
+                .setView(container)
+                .setPositiveButton("Tambah", (d, w) -> {
+                    String platform = etPlatform.getText().toString().trim();
+                    String nomor    = etNomor.getText().toString().trim();
+                    String nama     = etNama.getText().toString().trim();
+                    if (platform.isEmpty() || nomor.isEmpty() || nama.isEmpty()) {
+                        Toast.makeText(this, "Semua field wajib diisi",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    listMetode.add(new MetodePembayaran(platform, nomor, nama));
+                    metodeAdapter.notifyDataSetChanged();
+                    updateInfoMetode();
+                })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     // ── Form Builder ───────────────────────────────────────────────
@@ -180,11 +240,9 @@ public class TambahEventActivity extends AppCompatActivity {
                         }
                     }
                 });
-
         binding.rvFormField.setLayoutManager(new LinearLayoutManager(this));
         binding.rvFormField.setAdapter(formFieldAdapter);
         binding.rvFormField.setNestedScrollingEnabled(false);
-
         binding.btnTambahField.setOnClickListener(v -> tampilkanDialogField(-1));
     }
 
@@ -194,31 +252,27 @@ public class TambahEventActivity extends AppCompatActivity {
                 : listFormField.size() + " field ditambahkan");
     }
 
-    /** pos = -1 → tambah baru, pos >= 0 → edit existing */
     private void tampilkanDialogField(int pos) {
-        boolean isEdit   = pos >= 0;
+        boolean isEdit     = pos >= 0;
         FormField existing = isEdit ? listFormField.get(pos) : null;
 
         View dialogView = LayoutInflater.from(this)
                 .inflate(R.layout.dialog_tambah_field, null);
 
-        TextInputEditText etLabel    = dialogView.findViewById(R.id.etLabelField);
-        AutoCompleteTextView acTipe  = dialogView.findViewById(R.id.acTipeField);
-        SwitchMaterial switchWajib   = dialogView.findViewById(R.id.switchWajib);
-        LinearLayout layoutOpsi      = dialogView.findViewById(R.id.layoutOpsi);
-        LinearLayout containerOpsi   = dialogView.findViewById(R.id.containerOpsi);
+        TextInputEditText etLabel      = dialogView.findViewById(R.id.etLabelField);
+        AutoCompleteTextView acTipe    = dialogView.findViewById(R.id.acTipeField);
+        SwitchMaterial switchWajib     = dialogView.findViewById(R.id.switchWajib);
+        LinearLayout layoutOpsi        = dialogView.findViewById(R.id.layoutOpsi);
+        LinearLayout containerOpsi     = dialogView.findViewById(R.id.containerOpsi);
         TextInputEditText etTambahOpsi = dialogView.findViewById(R.id.etTambahOpsi);
-        View btnTambahOpsi           = dialogView.findViewById(R.id.btnTambahOpsi);
+        View btnTambahOpsi             = dialogView.findViewById(R.id.btnTambahOpsi);
 
-        // Setup dropdown tipe
         ArrayAdapter<String> tipeAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, TIPE_LABELS);
         acTipe.setAdapter(tipeAdapter);
 
-        // List opsi sementara (untuk edit atau baru)
         List<String> opsiSementara = new ArrayList<>();
 
-        // Jika edit, pre-fill
         if (isEdit && existing != null) {
             etLabel.setText(existing.getLabel());
             acTipe.setText(TIPE_LABELS[tipeIndexOf(existing.getTipe())], false);
@@ -230,13 +284,9 @@ public class TambahEventActivity extends AppCompatActivity {
             layoutOpsi.setVisibility(butuhOpsi ? View.VISIBLE : View.GONE);
         }
 
-        // Saat tipe berubah, tampilkan/sembunyikan section opsi
-        acTipe.setOnItemClickListener((parent, v, idx, id) -> {
-            boolean butuhOpsi = idx == 1 || idx == 2; // dropdown atau checkbox
-            layoutOpsi.setVisibility(butuhOpsi ? View.VISIBLE : View.GONE);
-        });
+        acTipe.setOnItemClickListener((parent, v, idx, id) ->
+                layoutOpsi.setVisibility(idx == 1 || idx == 2 ? View.VISIBLE : View.GONE));
 
-        // Tombol tambah opsi
         btnTambahOpsi.setOnClickListener(v -> {
             String opsiTeks = etTambahOpsi.getText().toString().trim();
             if (!opsiTeks.isEmpty()) {
@@ -250,10 +300,9 @@ public class TambahEventActivity extends AppCompatActivity {
                 .setTitle(isEdit ? "Edit Field" : "Tambah Field")
                 .setView(dialogView)
                 .setPositiveButton("Simpan", (dialog, which) -> {
-                    String label = etLabel.getText().toString().trim();
+                    String label     = etLabel.getText().toString().trim();
                     String tipeLabel = acTipe.getText().toString().trim();
-                    int tipeIdx = tipeIndexOfLabel(tipeLabel);
-
+                    int tipeIdx      = tipeIndexOfLabel(tipeLabel);
                     if (label.isEmpty()) {
                         Toast.makeText(this, "Label tidak boleh kosong", Toast.LENGTH_SHORT).show();
                         return;
@@ -268,18 +317,12 @@ public class TambahEventActivity extends AppCompatActivity {
                         Toast.makeText(this, "Tambahkan minimal 1 opsi", Toast.LENGTH_SHORT).show();
                         return;
                     }
-
                     FormField field = new FormField(
                             isEdit ? existing.getFieldId() : UUID.randomUUID().toString(),
-                            label, tipe, switchWajib.isChecked()
-                    );
+                            label, tipe, switchWajib.isChecked());
                     field.setOpsi(new ArrayList<>(opsiSementara));
-
-                    if (isEdit) {
-                        listFormField.set(pos, field);
-                    } else {
-                        listFormField.add(field);
-                    }
+                    if (isEdit) listFormField.set(pos, field);
+                    else        listFormField.add(field);
                     formFieldAdapter.notifyDataSetChanged();
                     updateLabelFormField();
                 })
@@ -287,7 +330,6 @@ public class TambahEventActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** Render chip opsi di dalam dialog */
     private void tampilkanChipOpsi(LinearLayout container, List<String> opsiList) {
         container.removeAllViews();
         for (int i = 0; i < opsiList.size(); i++) {
@@ -300,8 +342,8 @@ public class TambahEventActivity extends AppCompatActivity {
             tv.setText("• " + opsiList.get(i));
             tv.setTextColor(getColor(R.color.text_primary));
             tv.setTextSize(13f);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             tv.setLayoutParams(lp);
 
             ImageButton btnHapus = new ImageButton(this);
@@ -311,7 +353,6 @@ public class TambahEventActivity extends AppCompatActivity {
                 opsiList.remove(idx);
                 tampilkanChipOpsi(container, opsiList);
             });
-
             row.addView(tv);
             row.addView(btnHapus);
             container.addView(row);
@@ -330,7 +371,7 @@ public class TambahEventActivity extends AppCompatActivity {
         return -1;
     }
 
-    // ── Muat data event untuk di-edit ─────────────────────────────
+    // ── Muat data edit ─────────────────────────────────────────────
     private void muatDataEdit() {
         binding.btnSimpan.setEnabled(false);
         db.collection(Konstanta.COL_EVENTS).document(editEventId).get()
@@ -339,11 +380,15 @@ public class TambahEventActivity extends AppCompatActivity {
                     if (editEvent == null) { finish(); return; }
                     editEvent.setEventId(doc.getId());
                     preFillForm(editEvent);
-                    // Muat form fields yang sudah ada
                     if (editEvent.getFormFields() != null) {
                         listFormField.addAll(editEvent.getFormFields());
                         formFieldAdapter.notifyDataSetChanged();
                         updateLabelFormField();
+                    }
+                    if (editEvent.getMetodePembayaran() != null) {
+                        listMetode.addAll(editEvent.getMetodePembayaran());
+                        metodeAdapter.notifyDataSetChanged();
+                        updateInfoMetode();
                     }
                     binding.btnSimpan.setEnabled(true);
                 })
@@ -365,7 +410,7 @@ public class TambahEventActivity extends AppCompatActivity {
             tsSelesai = e.getTanggalSelesai();
             binding.etTanggalSelesai.setText(sdf.format(new Date(tsSelesai)));
         }
-        if (e.getJamMulai() != null)  binding.etJamMulai.setText(e.getJamMulai());
+        if (e.getJamMulai() != null)   binding.etJamMulai.setText(e.getJamMulai());
         if (e.getJamSelesai() != null) binding.etJamSelesai.setText(e.getJamSelesai());
         latTerpilih = e.getLatitude();
         lngTerpilih = e.getLongitude();
@@ -384,71 +429,62 @@ public class TambahEventActivity extends AppCompatActivity {
                 binding.tvUploadQris.setVisibility(View.GONE);
             }
         }
-        if (e.isAdaEarlyBird()) {
-            binding.switchEarlyBird.setChecked(true);
-            binding.layoutEarlyBird.setVisibility(View.VISIBLE);
-            binding.etHargaEarlyBird.setText(String.valueOf(e.getHargaEarlyBird()));
-            if (e.getBatasEarlyBird() > 0) {
-                tsBatasEB = e.getBatasEarlyBird();
-                binding.etBatasEarlyBird.setText(sdf.format(new Date(tsBatasEB)));
-            }
-        }
         if (e.getBannerUrl() != null && !e.getBannerUrl().isEmpty()) {
             Glide.with(this).load(e.getBannerUrl()).into(binding.imgBannerPreview);
             binding.tvUploadBanner.setVisibility(View.GONE);
         }
     }
 
-    // ── Setup (sama seperti sebelumnya) ───────────────────────────
+    // ── Setup ──────────────────────────────────────────────────────
     private void setupKategori() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, Konstanta.KATEGORI_LIST);
         binding.acKategori.setAdapter(adapter);
     }
+
     private void setupToggleBerbayar() {
         binding.switchBerbayar.setOnCheckedChangeListener((btn, isChecked) ->
                 binding.layoutHarga.setVisibility(isChecked ? View.VISIBLE : View.GONE));
     }
-    private void setupToggleEarlyBird() {
-        binding.switchEarlyBird.setOnCheckedChangeListener((btn, isChecked) ->
-                binding.layoutEarlyBird.setVisibility(isChecked ? View.VISIBLE : View.GONE));
-    }
+
     private void setupDateTimePicker() {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         binding.etTanggalMulai.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
             new DatePickerDialog(this, (view, y, m, d) -> {
-                Calendar c = Calendar.getInstance(); c.set(y, m, d, 0, 0, 0); c.set(Calendar.MILLISECOND, 0);
-                tsMulai = c.getTimeInMillis(); binding.etTanggalMulai.setText(sdf.format(new Date(tsMulai)));
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+                Calendar c = Calendar.getInstance();
+                c.set(y, m, d, 0, 0, 0); c.set(Calendar.MILLISECOND, 0);
+                tsMulai = c.getTimeInMillis();
+                binding.etTanggalMulai.setText(sdf.format(new Date(tsMulai)));
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)).show();
         });
         binding.etJamMulai.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
             new TimePickerDialog(this, (view, h, min) ->
-                    binding.etJamMulai.setText(String.format(Locale.getDefault(), "%02d:%02d", h, min)),
+                    binding.etJamMulai.setText(
+                            String.format(Locale.getDefault(), "%02d:%02d", h, min)),
                     cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
         });
         binding.etTanggalSelesai.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
             new DatePickerDialog(this, (view, y, m, d) -> {
-                Calendar c = Calendar.getInstance(); c.set(y, m, d, 23, 59, 59);
-                tsSelesai = c.getTimeInMillis(); binding.etTanggalSelesai.setText(sdf.format(new Date(tsSelesai)));
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+                Calendar c = Calendar.getInstance();
+                c.set(y, m, d, 23, 59, 59);
+                tsSelesai = c.getTimeInMillis();
+                binding.etTanggalSelesai.setText(sdf.format(new Date(tsSelesai)));
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)).show();
         });
         binding.etJamSelesai.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
             new TimePickerDialog(this, (view, h, min) ->
-                    binding.etJamSelesai.setText(String.format(Locale.getDefault(), "%02d:%02d", h, min)),
+                    binding.etJamSelesai.setText(
+                            String.format(Locale.getDefault(), "%02d:%02d", h, min)),
                     cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
         });
-        binding.etBatasEarlyBird.setOnClickListener(v -> {
-            Calendar cal = Calendar.getInstance();
-            new DatePickerDialog(this, (view, y, m, d) -> {
-                Calendar c = Calendar.getInstance(); c.set(y, m, d, 23, 59, 59);
-                tsBatasEB = c.getTimeInMillis(); binding.etBatasEarlyBird.setText(sdf.format(new Date(tsBatasEB)));
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
-        });
     }
+
     private void setupImagePicker() {
         binding.frameBanner.setOnClickListener(v ->
                 ImagePicker.with(this).crop(16f, 9f).compress(1024).maxResultSize(1280, 720)
@@ -457,6 +493,7 @@ public class TambahEventActivity extends AppCompatActivity {
                 ImagePicker.with(this).crop(1f, 1f).compress(512).maxResultSize(800, 800)
                         .createIntent(intent -> { pickerQris.launch(intent); return null; }));
     }
+
     private void setupCariLokasi() {
         hasilAdapter = new HasilLokasiAdapter(listHasil, item -> {
             latTerpilih = item.lat; lngTerpilih = item.lng;
@@ -470,7 +507,8 @@ public class TambahEventActivity extends AppCompatActivity {
             if (namaVenue.isEmpty()) binding.etLokasi.setText(item.nama);
             binding.rvHasilLokasi.setVisibility(View.GONE);
             listHasil.clear(); hasilAdapter.notifyDataSetChanged();
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            InputMethodManager imm =
+                    (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(binding.etCariLokasi.getWindowToken(), 0);
         });
         binding.rvHasilLokasi.setLayoutManager(new LinearLayoutManager(this));
@@ -481,29 +519,39 @@ public class TambahEventActivity extends AppCompatActivity {
             return false;
         });
     }
+
     private void cariLokasi() {
         String query = binding.etCariLokasi.getText().toString().trim();
-        if (query.isEmpty()) { Toast.makeText(this, "Masukkan nama tempat", Toast.LENGTH_SHORT).show(); return; }
+        if (query.isEmpty()) {
+            Toast.makeText(this, "Masukkan nama tempat", Toast.LENGTH_SHORT).show();
+            return;
+        }
         binding.progressCariLokasi.setVisibility(View.VISIBLE);
-        binding.rvHasilLokasi.setVisibility(View.GONE); listHasil.clear();
+        binding.rvHasilLokasi.setVisibility(View.GONE);
+        listHasil.clear();
         String url = "https://nominatim.openstreetmap.org/search?q=" + Uri.encode(query)
                 + "&format=json&addressdetails=1&limit=5&countrycodes=id";
         new OkHttpClient().newCall(new Request.Builder().url(url)
                 .header("User-Agent", "Experivent/1.0").build()).enqueue(new Callback() {
             @Override public void onFailure(Call call, IOException e) {
-                runOnUiThread(() -> { binding.progressCariLokasi.setVisibility(View.GONE);
-                    Toast.makeText(TambahEventActivity.this, "Gagal mencari lokasi", Toast.LENGTH_SHORT).show(); });
+                runOnUiThread(() -> {
+                    binding.progressCariLokasi.setVisibility(View.GONE);
+                    Toast.makeText(TambahEventActivity.this,
+                            "Gagal mencari lokasi", Toast.LENGTH_SHORT).show();
+                });
             }
             @Override public void onResponse(Call call, Response response) throws IOException {
                 String body = response.body() != null ? response.body().string() : "[]";
                 runOnUiThread(() -> {
                     binding.progressCariLokasi.setVisibility(View.GONE);
                     try {
-                        JSONArray arr = new JSONArray(body); listHasil.clear();
+                        JSONArray arr = new JSONArray(body);
+                        listHasil.clear();
                         for (int i = 0; i < arr.length(); i++) {
                             JSONObject obj = arr.getJSONObject(i);
                             LokasiItem item = new LokasiItem();
-                            item.lat = obj.getDouble("lat"); item.lng = obj.getDouble("lon");
+                            item.lat  = obj.getDouble("lat");
+                            item.lng  = obj.getDouble("lon");
                             item.nama = obj.optString("display_name", "");
                             String[] parts = item.nama.split(",");
                             item.namaRingkas = parts[0].trim();
@@ -512,18 +560,21 @@ public class TambahEventActivity extends AppCompatActivity {
                             listHasil.add(item);
                         }
                         hasilAdapter.notifyDataSetChanged();
-                        binding.rvHasilLokasi.setVisibility(listHasil.isEmpty() ? View.GONE : View.VISIBLE);
+                        binding.rvHasilLokasi.setVisibility(
+                                listHasil.isEmpty() ? View.GONE : View.VISIBLE);
                         if (listHasil.isEmpty())
-                            Toast.makeText(TambahEventActivity.this, "Lokasi tidak ditemukan", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(TambahEventActivity.this,
+                                    "Lokasi tidak ditemukan", Toast.LENGTH_SHORT).show();
                     } catch (Exception e) {
-                        Toast.makeText(TambahEventActivity.this, "Error parsing hasil", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(TambahEventActivity.this,
+                                "Error parsing hasil", Toast.LENGTH_SHORT).show();
                     }
                 });
             }
         });
     }
 
-    // ── Simpan / Update Event ──────────────────────────────────────
+    // ── Simpan Event ───────────────────────────────────────────────
     private void simpanEvent() {
         String nama      = binding.etNamaEvent.getText().toString().trim();
         String deskripsi = binding.etDeskripsi.getText().toString().trim();
@@ -539,14 +590,12 @@ public class TambahEventActivity extends AppCompatActivity {
         if (tsSelesai == 0) { Toast.makeText(this, "Pilih tanggal selesai", Toast.LENGTH_SHORT).show(); return; }
         if (TextUtils.isEmpty(kuotaStr))  { binding.etKuota.setError("Wajib diisi"); return; }
         if (latTerpilih == 0 && lngTerpilih == 0) {
-            Toast.makeText(this, "Cari dan pilih lokasi terlebih dahulu", Toast.LENGTH_SHORT).show(); return;
+            Toast.makeText(this, "Cari dan pilih lokasi terlebih dahulu",
+                    Toast.LENGTH_SHORT).show(); return;
         }
-        if (berbayar && uriQris == null && !modeEdit) {
-            Toast.makeText(this, "Upload QRIS pembayaran", Toast.LENGTH_SHORT).show(); return;
-        }
-        if (berbayar && uriQris == null && modeEdit
-                && (editEvent.getQrisUrl() == null || editEvent.getQrisUrl().isEmpty())) {
-            Toast.makeText(this, "Upload QRIS pembayaran", Toast.LENGTH_SHORT).show(); return;
+        if (berbayar && listMetode.isEmpty()) {
+            Toast.makeText(this, "Tambahkan minimal 1 metode pembayaran",
+                    Toast.LENGTH_SHORT).show(); return;
         }
 
         String namaLokasi = TextUtils.isEmpty(lokasi)
@@ -557,11 +606,15 @@ public class TambahEventActivity extends AppCompatActivity {
         if (uriBanner != null) {
             CloudinaryHelper.upload(this, uriBanner, "banner", new CloudinaryHelper.UploadCallback() {
                 @Override public void onSuccess(String url) {
-                    runOnUiThread(() -> prosesQrisDanSimpan(url, nama, deskripsi, kategori, namaLokasi, kuotaStr, berbayar));
+                    runOnUiThread(() -> prosesQrisDanSimpan(url, nama, deskripsi,
+                            kategori, namaLokasi, kuotaStr, berbayar));
                 }
                 @Override public void onError(String pesan) {
-                    runOnUiThread(() -> { setLoading(false);
-                        Toast.makeText(TambahEventActivity.this, "Gagal upload banner: " + pesan, Toast.LENGTH_SHORT).show(); });
+                    runOnUiThread(() -> {
+                        setLoading(false);
+                        Toast.makeText(TambahEventActivity.this,
+                                "Gagal upload banner: " + pesan, Toast.LENGTH_SHORT).show();
+                    });
                 }
             });
         } else {
@@ -571,108 +624,151 @@ public class TambahEventActivity extends AppCompatActivity {
     }
 
     private void prosesQrisDanSimpan(String bannerUrl, String nama, String deskripsi,
-                                     String kategori, String lokasi, String kuotaStr, boolean berbayar) {
+                                     String kategori, String lokasi,
+                                     String kuotaStr, boolean berbayar) {
         if (berbayar && uriQris != null) {
             CloudinaryHelper.upload(this, uriQris, "qris", new CloudinaryHelper.UploadCallback() {
                 @Override public void onSuccess(String url) {
-                    runOnUiThread(() -> simpanKeFirestore(bannerUrl, url, nama, deskripsi, kategori, lokasi, kuotaStr, berbayar));
+                    runOnUiThread(() -> simpanKeFirestore(bannerUrl, url, nama,
+                            deskripsi, kategori, lokasi, kuotaStr, berbayar));
                 }
                 @Override public void onError(String pesan) {
-                    runOnUiThread(() -> { setLoading(false);
-                        Toast.makeText(TambahEventActivity.this, "Gagal upload QRIS: " + pesan, Toast.LENGTH_SHORT).show(); });
+                    runOnUiThread(() -> {
+                        setLoading(false);
+                        Toast.makeText(TambahEventActivity.this,
+                                "Gagal upload QRIS: " + pesan, Toast.LENGTH_SHORT).show();
+                    });
                 }
             });
         } else {
             String qrisLama = modeEdit && editEvent != null ? editEvent.getQrisUrl() : "";
-            simpanKeFirestore(bannerUrl, qrisLama, nama, deskripsi, kategori, lokasi, kuotaStr, berbayar);
+            simpanKeFirestore(bannerUrl, qrisLama, nama, deskripsi,
+                    kategori, lokasi, kuotaStr, berbayar);
         }
     }
 
     private void simpanKeFirestore(String bannerUrl, String qrisUrl, String nama,
-                                   String deskripsi, String kategori, String lokasi, String kuotaStr, boolean berbayar) {
+                                   String deskripsi, String kategori, String lokasi,
+                                   String kuotaStr, boolean berbayar) {
         if (mAuth.getCurrentUser() == null) return;
         String uid = mAuth.getCurrentUser().getUid();
 
         if (modeEdit) {
             Map<String, Object> update = new HashMap<>();
-            update.put("namaEvent", nama);       update.put("deskripsi", deskripsi);
-            update.put("kategori", kategori);    update.put("lokasi", lokasi);
-            update.put("latitude", latTerpilih); update.put("longitude", lngTerpilih);
-            update.put("tanggalMulai", tsMulai); update.put("tanggalSelesai", tsSelesai);
-            update.put("jamMulai", binding.etJamMulai.getText().toString());
-            update.put("jamSelesai", binding.etJamSelesai.getText().toString());
-            update.put("kuota", Integer.parseInt(kuotaStr));
-            update.put("berbayar", berbayar);    update.put("bannerUrl", bannerUrl);
-            update.put("qrisUrl", qrisUrl);
-            update.put("formFields", listFormField); // simpan form fields
+            update.put("namaEvent",        nama);
+            update.put("deskripsi",        deskripsi);
+            update.put("kategori",         kategori);
+            update.put("lokasi",           lokasi);
+            update.put("latitude",         latTerpilih);
+            update.put("longitude",        lngTerpilih);
+            update.put("tanggalMulai",     tsMulai);
+            update.put("tanggalSelesai",   tsSelesai);
+            update.put("jamMulai",         binding.etJamMulai.getText().toString());
+            update.put("jamSelesai",       binding.etJamSelesai.getText().toString());
+            update.put("kuota",            Integer.parseInt(kuotaStr));
+            update.put("berbayar",         berbayar);
+            update.put("bannerUrl",        bannerUrl);
+            update.put("qrisUrl",          qrisUrl);
+            update.put("formFields",       listFormField);
+            update.put("metodePembayaran", listMetode);
+            update.put("statusAdmin", Konstanta.EVENT_MENUNGGU_REVIEW);
             if (berbayar) {
                 String h = binding.etHarga.getText().toString().trim();
                 update.put("hargaTiket", TextUtils.isEmpty(h) ? 0L : Long.parseLong(h));
             }
-            if (binding.switchEarlyBird.isChecked()) {
-                String eb = binding.etHargaEarlyBird.getText().toString().trim();
-                update.put("adaEarlyBird", true);
-                update.put("hargaEarlyBird", TextUtils.isEmpty(eb) ? 0L : Long.parseLong(eb));
-                update.put("batasEarlyBird", tsBatasEB);
-            } else { update.put("adaEarlyBird", false); }
-
             db.collection(Konstanta.COL_EVENTS).document(editEventId).update(update)
-                    .addOnSuccessListener(unused -> { setLoading(false);
-                        Toast.makeText(this, "Event berhasil diperbarui ✓", Toast.LENGTH_SHORT).show(); finish(); })
-                    .addOnFailureListener(err -> { setLoading(false);
-                        Toast.makeText(this, "Gagal update: " + err.getMessage(), Toast.LENGTH_LONG).show(); });
+                    .addOnSuccessListener(unused -> {
+                        setLoading(false);
+                        Toast.makeText(this, "Event berhasil diperbarui ✓",
+                                Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(err -> {
+                        setLoading(false);
+                        Toast.makeText(this, "Gagal update: " + err.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    });
         } else {
             Event event = new Event();
-            event.setPenyelenggaraUid(uid); event.setNamaEvent(nama); event.setDeskripsi(deskripsi);
-            event.setKategori(kategori);    event.setLokasi(lokasi);
-            event.setLatitude(latTerpilih); event.setLongitude(lngTerpilih);
-            event.setTanggalMulai(tsMulai); event.setTanggalSelesai(tsSelesai);
+            event.setPenyelenggaraUid(uid);
+            event.setNamaEvent(nama);
+            event.setDeskripsi(deskripsi);
+            event.setKategori(kategori);
+            event.setLokasi(lokasi);
+            event.setLatitude(latTerpilih);
+            event.setLongitude(lngTerpilih);
+            event.setTanggalMulai(tsMulai);
+            event.setTanggalSelesai(tsSelesai);
             event.setJamMulai(binding.etJamMulai.getText().toString());
             event.setJamSelesai(binding.etJamSelesai.getText().toString());
-            event.setKuota(Integer.parseInt(kuotaStr)); event.setBerbayar(berbayar);
-            event.setBannerUrl(bannerUrl);  event.setQrisUrl(qrisUrl);
+            event.setKuota(Integer.parseInt(kuotaStr));
+            event.setBerbayar(berbayar);
+            event.setBannerUrl(bannerUrl);
+            event.setQrisUrl(qrisUrl);
             event.setCreatedAt(System.currentTimeMillis());
-            event.setFormFields(listFormField); // simpan form fields
+            event.setStatusAdmin(Konstanta.EVENT_MENUNGGU_REVIEW);
+            event.setFormFields(listFormField);
+            event.setMetodePembayaran(listMetode);
             if (berbayar) {
                 String h = binding.etHarga.getText().toString().trim();
                 event.setHargaTiket(TextUtils.isEmpty(h) ? 0 : Long.parseLong(h));
-            }
-            if (binding.switchEarlyBird.isChecked()) {
-                String eb = binding.etHargaEarlyBird.getText().toString().trim();
-                event.setAdaEarlyBird(true);
-                event.setHargaEarlyBird(TextUtils.isEmpty(eb) ? 0 : Long.parseLong(eb));
-                event.setBatasEarlyBird(tsBatasEB);
             }
             db.collection(Konstanta.COL_USERS).document(uid).get()
                     .addOnSuccessListener(doc -> {
                         event.setNamaPenyelenggara(doc.getString("nama"));
                         db.collection(Konstanta.COL_EVENTS).add(event)
-                                .addOnSuccessListener(ref -> { setLoading(false);
-                                    Toast.makeText(this, "Event berhasil dibuat!", Toast.LENGTH_SHORT).show(); finish(); })
-                                .addOnFailureListener(err -> { setLoading(false);
-                                    Toast.makeText(this, "Gagal simpan: " + err.getMessage(), Toast.LENGTH_LONG).show(); });
+                                .addOnSuccessListener(ref -> {
+                                    setLoading(false);
+                                    Toast.makeText(this, "Event berhasil dibuat!",
+                                            Toast.LENGTH_SHORT).show();
+                                    finish();
+                                })
+                                .addOnFailureListener(err -> {
+                                    setLoading(false);
+                                    Toast.makeText(this, "Gagal simpan: " + err.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                });
                     });
         }
     }
 
     private void setLoading(boolean loading) {
         binding.btnSimpan.setEnabled(!loading);
-        binding.btnSimpan.setText(loading ? "Menyimpan..." : (modeEdit ? "Simpan Perubahan" : "Simpan Event"));
+        binding.btnSimpan.setText(loading ? "Menyimpan..."
+                : (modeEdit ? "Simpan Perubahan" : "Simpan Event"));
     }
 
-    // ── Model & Adapter lokasi ────────────────────────────────────
+    // ── Model & Adapter lokasi ─────────────────────────────────────
     static class LokasiItem { String nama, namaRingkas, alamat; double lat, lng; }
     interface OnLokasiDipilih { void onPilih(LokasiItem item); }
+
     static class HasilLokasiAdapter extends RecyclerView.Adapter<HasilLokasiAdapter.VH> {
-        private final List<LokasiItem> list; private final OnLokasiDipilih listener;
-        HasilLokasiAdapter(List<LokasiItem> list, OnLokasiDipilih listener) { this.list = list; this.listener = listener; }
-        @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_hasil_lokasi, parent, false); return new VH(v); }
-        @Override public void onBindViewHolder(@NonNull VH h, int pos) {
-            LokasiItem item = list.get(pos); h.tvNama.setText(item.namaRingkas); h.tvAlamat.setText(item.alamat);
-            h.itemView.setOnClickListener(v -> listener.onPilih(item)); }
+        private final List<LokasiItem> list;
+        private final OnLokasiDipilih listener;
+        HasilLokasiAdapter(List<LokasiItem> list, OnLokasiDipilih listener) {
+            this.list = list; this.listener = listener;
+        }
+        @NonNull @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_hasil_lokasi, parent, false);
+            return new VH(v);
+        }
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int pos) {
+            LokasiItem item = list.get(pos);
+            h.tvNama.setText(item.namaRingkas);
+            h.tvAlamat.setText(item.alamat);
+            h.itemView.setOnClickListener(v -> listener.onPilih(item));
+        }
         @Override public int getItemCount() { return list.size(); }
-        static class VH extends RecyclerView.ViewHolder { TextView tvNama, tvAlamat;
-            VH(@NonNull View v) { super(v); tvNama = v.findViewById(R.id.tvNamaLokasi); tvAlamat = v.findViewById(R.id.tvAlamatLokasi); } }
+        static class VH extends RecyclerView.ViewHolder {
+            TextView tvNama, tvAlamat;
+            VH(@NonNull View v) {
+                super(v);
+                tvNama   = v.findViewById(R.id.tvNamaLokasi);
+                tvAlamat = v.findViewById(R.id.tvAlamatLokasi);
+            }
+        }
     }
 }

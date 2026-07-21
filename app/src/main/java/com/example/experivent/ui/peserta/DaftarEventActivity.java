@@ -16,8 +16,10 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
+import com.example.experivent.adapter.MetodePembayaranAdapter;
 import com.example.experivent.databinding.ActivityDaftarEventBinding;
 import com.example.experivent.model.Event;
 import com.example.experivent.model.FormField;
@@ -46,6 +48,7 @@ public class DaftarEventActivity extends AppCompatActivity {
     private Event event;
     private String eventId;
     private Uri uriBukti;
+    private MetodePembayaranAdapter metodeAdapter;
 
     private final Map<String, View> mapFieldView = new HashMap<>();
     private final Map<String, List<CheckBox>> mapCheckboxes = new HashMap<>();
@@ -102,15 +105,38 @@ public class DaftarEventActivity extends AppCompatActivity {
             binding.layoutPembayaran.setVisibility(View.GONE);
             binding.btnKirim.setText("Daftar Sekarang");
         } else {
-            long harga = event.getHargaAktif();
-            binding.tvInfoHarga.setText("🎟 " + Helper.formatRupiah(harga)
-                    + (event.isEarlyBirdAktif() ? " (Early Bird)" : ""));
+            binding.tvInfoHarga.setText("🎟 " + Helper.formatRupiah(event.getHargaTiket()));
             binding.layoutPembayaran.setVisibility(View.VISIBLE);
-            binding.tvNominalBayar.setText(Helper.formatRupiah(harga));
+            binding.tvNominalBayar.setText(Helper.formatRupiah(event.getHargaTiket()));
             binding.btnKirim.setText("Kirim & Daftar");
-            if (event.getQrisUrl() != null && !event.getQrisUrl().isEmpty())
+
+            // Tampilkan metode pembayaran
+            if (event.getMetodePembayaran() != null && !event.getMetodePembayaran().isEmpty()) {
+                MetodePembayaranAdapter metodeAdapter = new MetodePembayaranAdapter(
+                        this, event.getMetodePembayaran(), false);
+                binding.rvMetodePembayaranDaftar.setLayoutManager(
+                        new LinearLayoutManager(this));
+                binding.rvMetodePembayaranDaftar.setAdapter(metodeAdapter);
+            }
+
+            // QRIS hanya tampil kalau ada
+            if (event.getQrisUrl() != null && !event.getQrisUrl().isEmpty()) {
+                binding.imgQris.setVisibility(View.VISIBLE);
                 Glide.with(this).load(event.getQrisUrl())
                         .placeholder(android.R.color.white).into(binding.imgQris);
+            } else {
+                binding.imgQris.setVisibility(View.GONE);
+            }
+        }
+
+        // Tampilkan metode pembayaran
+        if (event.getMetodePembayaran() != null && !event.getMetodePembayaran().isEmpty()) {
+            metodeAdapter = new MetodePembayaranAdapter(
+                    this, event.getMetodePembayaran(), false);
+            binding.rvMetodePembayaranDaftar.setLayoutManager(
+                    new LinearLayoutManager(this));
+            binding.rvMetodePembayaranDaftar.setAdapter(metodeAdapter);
+            binding.rvMetodePembayaranDaftar.setNestedScrollingEnabled(false);
         }
 
         if (mAuth.getCurrentUser() != null) {
@@ -347,7 +373,7 @@ public class DaftarEventActivity extends AppCompatActivity {
                                   String buktiBayarUrl) {
         if (mAuth.getCurrentUser() == null) return;
         String uid   = mAuth.getCurrentUser().getUid();
-        long   harga = event.isBerbayar() ? event.getHargaAktif() : 0;
+        long harga = event.isBerbayar() ? event.getHargaTiket() : 0;
 
         Registrasi reg = new Registrasi(
                 eventId, event.getNamaEvent(), uid,

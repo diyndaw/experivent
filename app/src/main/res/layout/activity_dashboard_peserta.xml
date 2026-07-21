@@ -15,11 +15,6 @@
         android:orientation="vertical"
         android:visibility="visible">
 
-        <!--
-            HEADER: FrameLayout supaya ImageView blob bisa jadi background
-            tapi konten (teks + search) tetap di atasnya.
-            centerCrop = gambar di-crop dari tengah, tidak gepeng.
-        -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">

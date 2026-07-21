@@ -201,14 +201,7 @@
                             android:layout_marginStart="8dp"
                             android:textColor="@color/status_disetujui"
                             android:textSize="16sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/tvLabelEarlyBird"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:paddingHorizontal="8dp" android:paddingVertical="2dp"
-                            android:text="Early Bird"
-                            android:textColor="@color/white" android:textSize="11sp"
-                            android:background="@drawable/bg_badge_upcoming"
-                            android:visibility="gone" />
+
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

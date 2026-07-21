@@ -235,6 +235,7 @@ public class DashboardPesertaActivity extends AppCompatActivity {
                     terapkanFilter();
                     binding.swipeRefresh.setRefreshing(false);
                 })
+
                 .addOnFailureListener(err -> {
                     binding.swipeRefresh.setRefreshing(false);
                     Toast.makeText(this, "Gagal memuat event", Toast.LENGTH_SHORT).show();

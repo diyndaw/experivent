@@ -96,9 +96,6 @@ public class DetailEventPesertaActivity extends AppCompatActivity {
         if (!event.isBerbayar()) {
             binding.tvHarga.setText("Gratis");
             binding.tvHarga.setTextColor(getColor(R.color.status_berlangsung));
-        } else if (event.isEarlyBirdAktif()) {
-            binding.tvHarga.setText(Helper.formatRupiah(event.getHargaEarlyBird()));
-            binding.tvLabelEarlyBird.setVisibility(View.VISIBLE);
         } else {
             binding.tvHarga.setText(Helper.formatRupiah(event.getHargaTiket()));
         }

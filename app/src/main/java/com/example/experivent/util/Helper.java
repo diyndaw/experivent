@@ -11,6 +11,33 @@ import java.util.Map;
 
 public class Helper {
 
+    // Notif ke penyelenggara saat event di-approve admin
+    public static void notifEventDisetujuiAdmin(FirebaseFirestore db,
+                                                String penyelenggaraUid,
+                                                String namaEvent,
+                                                String eventId) {
+        simpanNotifikasi(db, penyelenggaraUid,
+                "Event Disetujui ✓",
+                "Event \"" + namaEvent + "\" kamu telah disetujui oleh admin "
+                        + "dan sekarang sudah tampil ke publik!",
+                "event_disetujui_admin",
+                eventId);
+    }
+
+    // Notif ke penyelenggara saat event ditolak admin
+    public static void notifEventDitolakAdmin(FirebaseFirestore db,
+                                              String penyelenggaraUid,
+                                              String namaEvent,
+                                              String eventId,
+                                              String catatan) {
+        simpanNotifikasi(db, penyelenggaraUid,
+                "Event Perlu Diperbaiki",
+                "Event \"" + namaEvent + "\" belum dapat ditampilkan. "
+                        + "Catatan admin: " + catatan,
+                "event_ditolak_admin",
+                eventId);
+    }
+
     // ── Notifikasi ─────────────────────────────────────────────
     public static void simpanNotifikasi(FirebaseFirestore db, String uidPenerima,
                                         String judul, String isi,

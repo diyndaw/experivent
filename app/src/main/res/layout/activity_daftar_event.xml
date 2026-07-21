@@ -198,15 +198,25 @@
                             android:textSize="22sp"
                             android:textStyle="bold"
                             android:layout_marginTop="2dp" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Scan QRIS di bawah ini:"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            android:layout_marginTop="8dp" />
+
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
+
+                <!-- Metode Pembayaran -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Transfer ke salah satu metode berikut:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:layout_marginBottom="8dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvMetodePembayaranDaftar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:layout_marginBottom="12dp" />
 
                 <ImageView
                     android:id="@+id/imgQris"

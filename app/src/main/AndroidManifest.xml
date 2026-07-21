@@ -66,6 +66,15 @@
         <activity android:name=".ui.peserta.RatingUlasanActivity" android:exported="false" />
         <activity android:name=".ui.peserta.NotifikasiPesertaFragment" android:exported="false" />
         <activity android:name=".ui.peserta.ProfilPesertaFragment" android:exported="false" />
+        <activity
+            android:name="com.example.experivent.ui.auth.AuthActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.example.experivent.ui.admin.DashboardAdminActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.example.experivent.ui.admin.DetailEventAdminActivity"
+            android:exported="false" />
 
         <!-- FCM Service -->
         <service

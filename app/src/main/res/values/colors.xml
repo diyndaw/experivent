@@ -1,96 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ── Primary brand (Mauve) ── -->
-    <color name="primary">#61B9F4</color>
-    <color name="primary_dark">#8097BA</color>
-    <color name="primary_light">#F2EEF5</color>
 
-    <!-- ── Accent (Dusty Teal) ── -->
+    <!-- ================= PRIMARY ================= -->
+
+    <color name="primary">#164A41</color>
+    <color name="primary_dark">#7FB7AC</color>
+    <color name="primary_light">#EDF8F5</color>
+
+    <!-- ================= TEAL ================= -->
+
     <color name="accent">#7BA8A0</color>
     <color name="accent_dark">#5C8880</color>
     <color name="accent_light">#EAF3F1</color>
 
-    <!-- ── Pastel cerah tambahan ── -->
-    <color name="mint">#6EC6B8</color>             <!-- mint cerah -->
-    <color name="mint_light">#E0F5F2</color>
-    <color name="lavender">#A994C8</color>          <!-- lavender cerah -->
-    <color name="lavender_light">#EDE8F8</color>
-    <color name="peach">#E8967A</color>             <!-- peach cerah -->
-    <color name="peach_light">#FCEEE8</color>
-    <color name="sky">#7AB8D8</color>              <!-- biru langit cerah -->
-    <color name="sky_light">#E4F2FA</color>
-    <color name="rose">#D4728A</color>             <!-- rose cerah -->
-    <color name="rose_light">#FAEAEE</color>
-    <color name="butter">#D4AA5A</color>           <!-- kuning butter -->
-    <color name="butter_light">#FAF2DC</color>
-
-    <!-- ── Blob dekorasi header ── -->
-    <color name="blob_mauve">#D4C4DF</color>
-    <color name="blob_teal">#A8D0C8</color>
-    <color name="blob_biru">#B8D4E8</color>
-    <color name="blob_salem">#E8B8B0</color>
-    <color name="blob_amber">#E8D0A8</color>
-
-    <!-- ── Alias teal ── -->
+    <!-- alias -->
     <color name="teal">#7BA8A0</color>
     <color name="teal_dark">#5C8880</color>
     <color name="teal_light">#EAF3F1</color>
 
-    <!-- ── Warm amber ── -->
+    <!-- ================= PASTEL ================= -->
+
+    <color name="mint">#6EC6B8</color>
+    <color name="mint_light">#E0F5F2</color>
+
+    <color name="lavender">#A994C8</color>
+    <color name="lavender_light">#EDE8F8</color>
+
+    <color name="peach">#E8967A</color>
+    <color name="peach_light">#FCEEE8</color>
+
+    <color name="sky">#7FAED6</color>
+    <color name="sky_light">#E7F2FB</color>
+
+    <color name="rose">#D4728A</color>
+    <color name="rose_light">#FAEAEE</color>
+
+    <color name="butter">#D4AA5A</color>
+    <color name="butter_light">#FAF2DC</color>
+
+    <!-- ================= EXTRA ================= -->
+
     <color name="warm_amber">#C4956A</color>
     <color name="warm_amber_light">#FAF0E6</color>
 
-    <!-- ── Biru pastel ── -->
-    <color name="biru_pastel">#7BA8C8</color>
-    <color name="biru_pastel_light">#E8F2F8</color>
+    <color name="biru_pastel">#7FAED6</color>
+    <color name="biru_pastel_light">#E7F2FB</color>
 
-    <!-- ── Salem ── -->
     <color name="salem">#C88080</color>
     <color name="salem_light">#F5E8E8</color>
 
-    <!-- ── Status ── -->
-    <color name="status_upcoming">#D4AA5A</color>      <!-- butter — upcoming -->
-    <color name="status_berlangsung">#6EC6B8</color>   <!-- mint   — berlangsung -->
-    <color name="status_berakhir">#A8A0A8</color>      <!-- abu    — berakhir -->
-    <color name="status_menunggu">#A994C8</color>      <!-- lavender — menunggu -->
-    <color name="status_disetujui">#6EC6B8</color>     <!-- mint   — disetujui -->
-    <color name="status_ditolak">#D4728A</color>       <!-- rose   — ditolak -->
-    <color name="status_hadir">#9B7FA8</color>         <!-- mauve  — hadir -->
+    <!-- ================= BLOB ================= -->
 
-    <!-- ── Role ── -->
+    <!-- transparan supaya saling overlap -->
+
+    <color name="blob_mauve">#55D4C4DF</color>
+    <color name="blob_teal">#55A8D0C8</color>
+    <color name="blob_biru">#55BFD8EE</color>
+    <color name="blob_salem">#55E8B8B0</color>
+    <color name="blob_amber">#55E8D0A8</color>
+
+    <!-- ================= STATUS ================= -->
+
+    <color name="status_upcoming">#D4AA5A</color>
+
+    <color name="status_berlangsung">#6EC6B8</color>
+
+    <color name="status_berakhir">#A8A0A8</color>
+
+    <color name="status_menunggu">#A994C8</color>
+
+    <color name="status_disetujui">#6EC6B8</color>
+
+    <color name="status_ditolak">#BF2626</color>
+
+    <color name="status_hadir">#9B7FA8</color>
+
+    <!-- ================= ROLE ================= -->
+
     <color name="penyelenggara">#7BA8A0</color>
+
     <color name="peserta">#9B7FA8</color>
 
-    <!-- ── Card kategori stripe ── -->
-    <color name="cat_accent_1">#E8967A</color>    <!-- peach    — Musik, Hiburan -->
-    <color name="cat_accent_2">#D4AA5A</color>    <!-- butter   — Kuliner, Bazaar -->
-    <color name="cat_accent_3">#6EC6B8</color>    <!-- mint     — Olahraga, Outdoor -->
-    <color name="cat_accent_4">#A994C8</color>    <!-- lavender — Seminar, Workshop -->
-    <color name="cat_accent_5">#7AB8D8</color>    <!-- sky      — Teknologi -->
-    <color name="cat_accent_6">#D4728A</color>    <!-- rose     — Sosial, Komunitas -->
-    <color name="cat_accent_7">#9B7FA8</color>    <!-- mauve    — Lainnya -->
+    <!-- ================= CATEGORY ================= -->
 
-    <!-- ── Card kategori backgrounds ── -->
-    <color name="cat_bg_1">#FCEEE8</color>   <!-- peach light -->
-    <color name="cat_bg_2">#FAF2DC</color>   <!-- butter light -->
-    <color name="cat_bg_3">#E0F5F2</color>   <!-- mint light -->
-    <color name="cat_bg_4">#EDE8F8</color>   <!-- lavender light -->
-    <color name="cat_bg_5">#E4F2FA</color>   <!-- sky light -->
-    <color name="cat_bg_6">#FAEAEE</color>   <!-- rose light -->
-    <color name="cat_bg_7">#F2EEF5</color>   <!-- mauve light -->
+    <color name="cat_accent_1">#E8967A</color>
 
-    <!-- ── Neutral ── -->
+    <color name="cat_accent_2">#D4AA5A</color>
+
+    <color name="cat_accent_3">#6EC6B8</color>
+
+    <color name="cat_accent_4">#A994C8</color>
+
+    <color name="cat_accent_5">#7FAED6</color>
+
+    <color name="cat_accent_6">#D4728A</color>
+
+    <color name="cat_accent_7">#9B7FA8</color>
+
+    <!-- ================= CATEGORY BG ================= -->
+
+    <color name="cat_bg_1">#FCEEE8</color>
+
+    <color name="cat_bg_2">#FAF2DC</color>
+
+    <color name="cat_bg_3">#E0F5F2</color>
+
+    <color name="cat_bg_4">#EDE8F8</color>
+
+    <color name="cat_bg_5">#E7F2FB</color>
+
+    <color name="cat_bg_6">#FAEAEE</color>
+
+    <color name="cat_bg_7">#F2EEF5</color>
+
+    <!-- ================= NEUTRAL ================= -->
+
     <color name="white">#FFFFFF</color>
+
     <color name="black">#000000</color>
+
     <color name="bg_page">#FAF8FB</color>
+
     <color name="card_bg">#FFFFFF</color>
+
     <color name="divider">#EDE8F0</color>
+
     <color name="text_primary">#2A1F30</color>
+
     <color name="text_secondary">#7A6880</color>
+
     <color name="text_hint">#C0B0C8</color>
 
-    <!-- ── Rating ── -->
+    <!-- ================= STAR ================= -->
+
     <color name="star_aktif">#D4AA5A</color>
+
     <color name="star_kosong">#EDD898</color>
+
     <color name="star_mati">#D5D0D8</color>
+
 </resources>

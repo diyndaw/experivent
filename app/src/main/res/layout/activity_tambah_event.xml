@@ -351,7 +351,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Upload QRIS Pembayaran"
+                    android:text="Upload QRIS Pembayaran (Opsional)"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="8dp" />
@@ -380,64 +380,54 @@
                         android:textStyle="bold" />
                 </FrameLayout>
 
-                <!-- Toggle Early Bird -->
+                <!-- ID yang dibutuhkan: tvInfoMetode, btnTambahMetode, rvMetodePembayaran -->
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Ada Early Bird?"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        android:orientation="vertical">
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchEarlyBird"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Metode Pembayaran"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:textColor="@color/text_primary" />
+
+                        <TextView
+                            android:id="@+id/tvInfoMetode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Wajib tambahkan minimal 1 metode"
+                            android:textSize="11sp"
+                            android:textColor="@color/rose" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTambahMetode"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:text="+ Tambah"
+                        android:textSize="13sp"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
                 </LinearLayout>
 
-                <!-- Layout Early Bird -->
-                <LinearLayout
-                    android:id="@+id/layoutEarlyBird"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvMetodePembayaran"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Harga Early Bird (Rp)"
-                        style="@style/InputLayout">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etHargaEarlyBird"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="number" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Batas Tanggal Early Bird"
-                        style="@style/InputLayout">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etBatasEarlyBird"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:focusable="false"
-                            android:clickable="true"
-                            android:inputType="none" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
+                    android:nestedScrollingEnabled="false"
+                    android:layout_marginBottom="16dp" />
 
             </LinearLayout>
 

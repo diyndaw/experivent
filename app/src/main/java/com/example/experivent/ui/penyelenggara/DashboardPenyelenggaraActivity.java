@@ -23,9 +23,13 @@ import com.example.experivent.R;
 import com.example.experivent.adapter.EventPenyelenggaraAdapter;
 import com.example.experivent.databinding.ActivityDashboardPenyelenggaraBinding;
 import com.example.experivent.model.Event;
+import com.example.experivent.ui.admin.AdminFragment;
+import com.example.experivent.ui.admin.DashboardAdminActivity;
+import com.example.experivent.ui.auth.AuthActivity;
 import com.example.experivent.ui.auth.LoginActivity;
 import com.example.experivent.util.Konstanta;
 import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -44,6 +48,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
     private final List<Event> tampilEvent = new ArrayList<>();
     private String filterAktif    = "semua";
     private boolean isFragmentMode = false;
+    private boolean isAdmin        = false; // ← tambah field ini
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,7 +64,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
         setupRecyclerView();
         setupTabFilter();
         setupBottomNav();
-        muatNamaPengguna();
+        muatNamaPengguna(); // cek isAdmin di sini
         muatEvent();
 
         binding.fabTambahEvent.setOnClickListener(v ->
@@ -81,6 +86,11 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
                 tampilkanFragment(new NotifikasiPenyelenggaraFragment());
             } else if (id == R.id.nav_profil) {
                 tampilkanFragment(new ProfilPenyelenggaraFragment());
+            } else if (id == R.id.nav_laporan) {
+                tampilkanFragment(new LaporanPenyelenggaraFragment());
+            } else if (id == R.id.nav_admin) {
+                tampilkanFragment(new AdminFragment()); // ← ganti ini
+                return true;
             }
             return true;
         });
@@ -92,7 +102,6 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
         binding.layoutBeranda.setVisibility(View.GONE);
         binding.fabTambahEvent.setVisibility(View.GONE);
         binding.fragmentContainer.setVisibility(View.VISIBLE);
-
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
@@ -115,72 +124,82 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
         }
     }
 
-    // ── Konten Beranda ────────────────────────────────────────────
+    // ── Muat nama + cek isAdmin ───────────────────────────────────
+    private void muatNamaPengguna() {
+        if (mAuth.getCurrentUser() == null) return;
+        db.collection(Konstanta.COL_USERS)
+                .document(mAuth.getCurrentUser().getUid()).get()
+                .addOnSuccessListener(doc -> {
+                    String nama = doc.getString("nama");
+                    if (nama != null) binding.tvHalo.setText("Halo, " + nama + "!");
+
+                    // Cek flag isAdmin
+                    Boolean adminFlag = doc.getBoolean("isAdmin");
+                    isAdmin = Boolean.TRUE.equals(adminFlag);
+
+                    if (isAdmin) {
+                        // Tampilkan menu admin di bottom nav
+                        binding.bottomNav.getMenu()
+                                .findItem(R.id.nav_admin)
+                                .setVisible(true);
+                        // Tampilkan badge/label admin di header
+                        binding.tvTotalEvent.setText("✦ Botanicology Admin");
+                    }
+                });
+    }
+
+    // ── RecyclerView & Swipe ──────────────────────────────────────
     private void setupRecyclerView() {
         adapter = new EventPenyelenggaraAdapter(this, tampilEvent);
         binding.rvEvent.setLayoutManager(new LinearLayoutManager(this));
         binding.rvEvent.setAdapter(adapter);
-
         adapter.setOnItemClickListener(event -> {
             Intent intent = new Intent(this, DetailEventPenyelenggaraActivity.class);
             intent.putExtra(Konstanta.KEY_EVENT_ID, event.getEventId());
             startActivity(intent);
         });
-
-        setupSwipeHapus(); // ← tambahkan ini
+        setupSwipeHapus();
     }
 
     private void setupSwipeHapus() {
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
-
             @Override
             public void onChildDraw(Canvas c, RecyclerView rv,
                                     RecyclerView.ViewHolder vh, float dX, float dY,
                                     int actionState, boolean isActive) {
-
                 View item = vh.itemView;
                 Paint paint = new Paint();
                 paint.setColor(Color.parseColor("#E53935"));
-
                 c.drawRect(item.getRight() + dX, item.getTop(),
                         item.getRight(), item.getBottom(), paint);
-
                 Drawable icon = ContextCompat.getDrawable(
-                        DashboardPenyelenggaraActivity.this,
-                        R.drawable.ic_delete_white
-                );
-
+                        DashboardPenyelenggaraActivity.this, R.drawable.ic_delete_white);
                 if (icon != null) {
-                    int margin = (item.getHeight() - icon.getIntrinsicHeight()) / 2;
+                    int margin  = (item.getHeight() - icon.getIntrinsicHeight()) / 2;
                     int iconTop = item.getTop() + margin;
                     int iconBottom = item.getBottom() - margin;
-                    int iconRight = item.getRight() - 24;
-                    int iconLeft = iconRight - icon.getIntrinsicWidth();
+                    int iconRight  = item.getRight() - 24;
+                    int iconLeft   = iconRight - icon.getIntrinsicWidth();
                     icon.setBounds(iconLeft, iconTop, iconRight, iconBottom);
                     icon.draw(c);
                 }
-
                 super.onChildDraw(c, rv, vh, dX, dY, actionState, isActive);
             }
 
             @Override
             public boolean onMove(RecyclerView rv, RecyclerView.ViewHolder a,
-                                  RecyclerView.ViewHolder b) {
-                return false;
-            }
+                                  RecyclerView.ViewHolder b) { return false; }
 
             @Override
             public void onSwiped(RecyclerView.ViewHolder vh, int dir) {
                 int pos = vh.getAdapterPosition();
                 Event ev = tampilEvent.get(pos);
-
                 new AlertDialog.Builder(DashboardPenyelenggaraActivity.this)
                         .setTitle("Hapus Event")
-                        .setMessage("Hapus \"" + ev.getNamaEvent() + "\"?\nTindakan ini tidak dapat dibatalkan.")
+                        .setMessage("Hapus \"" + ev.getNamaEvent()
+                                + "\"?\nTindakan ini tidak dapat dibatalkan.")
                         .setPositiveButton("Hapus", (d, w) -> hapusEvent(ev, pos))
-                        .setNegativeButton("Batal", (d, w) -> {
-                            adapter.notifyItemChanged(pos);
-                        })
+                        .setNegativeButton("Batal", (d, w) -> adapter.notifyItemChanged(pos))
                         .setOnCancelListener(d -> adapter.notifyItemChanged(pos))
                         .show();
             }
@@ -188,9 +207,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
     }
 
     private void hapusEvent(Event ev, int pos) {
-        db.collection(Konstanta.COL_EVENTS)
-                .document(ev.getEventId())
-                .delete()
+        db.collection(Konstanta.COL_EVENTS).document(ev.getEventId()).delete()
                 .addOnSuccessListener(unused -> {
                     semuaEvent.remove(ev);
                     tampilEvent.remove(pos);
@@ -204,6 +221,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
                 });
     }
 
+    // ── Tab Filter ────────────────────────────────────────────────
     private void setupTabFilter() {
         binding.tabFilter.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -221,22 +239,12 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
         });
     }
 
-    private void muatNamaPengguna() {
-        if (mAuth.getCurrentUser() == null) return;
-        db.collection(Konstanta.COL_USERS)
-                .document(mAuth.getCurrentUser().getUid()).get()
-                .addOnSuccessListener(doc -> {
-                    String nama = doc.getString("nama");
-                    if (nama != null) binding.tvHalo.setText("Halo, " + nama + "!");
-                });
-    }
-
+    // ── Muat Event ────────────────────────────────────────────────
     private void muatEvent() {
         if (mAuth.getCurrentUser() == null) return;
         String uid = mAuth.getCurrentUser().getUid();
         binding.swipeRefresh.setRefreshing(true);
         semuaEvent.clear();
-
         db.collection(Konstanta.COL_EVENTS)
                 .whereEqualTo("penyelenggaraUid", uid)
                 .orderBy("tanggalMulai", Query.Direction.DESCENDING)
@@ -246,29 +254,10 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
                         Event ev = doc.toObject(Event.class);
                         if (ev != null) { ev.setEventId(doc.getId()); semuaEvent.add(ev); }
                     }
-                    muatEventCoAdmin(uid);
+                    terapkanFilter();
                     binding.swipeRefresh.setRefreshing(false);
                 })
                 .addOnFailureListener(err -> binding.swipeRefresh.setRefreshing(false));
-    }
-
-    private void muatEventCoAdmin(String uid) {
-        db.collection(Konstanta.COL_EVENTS)
-                .whereArrayContains("coAdminUids", uid)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    for (DocumentSnapshot doc : snap.getDocuments()) {
-                        Event ev = doc.toObject(Event.class);
-                        if (ev != null) {
-                            ev.setEventId(doc.getId());
-                            boolean ada = semuaEvent.stream()
-                                    .anyMatch(x -> x.getEventId().equals(ev.getEventId()));
-                            if (!ada) semuaEvent.add(ev);
-                        }
-                    }
-                    terapkanFilter();
-                    binding.tvTotalEvent.setText(semuaEvent.size() + " event");
-                });
     }
 
     private void terapkanFilter() {
@@ -277,17 +266,20 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
             if (filterAktif.equals("semua") || ev.getStatus().equals(filterAktif))
                 tampilEvent.add(ev);
         }
-
         tampilEvent.sort((a, b) -> {
             int oa = urutan(a.getStatus()), ob = urutan(b.getStatus());
             return oa != ob ? Integer.compare(oa, ob)
                     : Long.compare(a.getTanggalMulai(), b.getTanggalMulai());
         });
-
         adapter.notifyDataSetChanged();
         boolean kosong = tampilEvent.isEmpty();
         binding.layoutEmpty.setVisibility(kosong ? View.VISIBLE : View.GONE);
         binding.rvEvent.setVisibility(kosong ? View.GONE : View.VISIBLE);
+
+        // Update counter total event
+        if (!isAdmin) {
+            binding.tvTotalEvent.setText(semuaEvent.size() + " event dibuat");
+        }
     }
 
     private int urutan(String s) {
@@ -296,6 +288,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
         return 2;
     }
 
+    // ── Options Menu (Logout) ─────────────────────────────────────
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_toolbar_penyelenggara, menu);
@@ -311,8 +304,7 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
                         FirebaseAuth.getInstance().signOut();
                         getSharedPreferences(Konstanta.PREF_NAME, MODE_PRIVATE)
                                 .edit().clear().apply();
-                        Intent i = new Intent(this, LoginActivity.class);
-                        i.putExtra(Konstanta.KEY_ROLE, Konstanta.ROLE_PENYELENGGARA);
+                        Intent i = new Intent(this, AuthActivity.class);
                         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                                 | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(i);

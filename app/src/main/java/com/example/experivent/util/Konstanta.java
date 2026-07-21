@@ -7,16 +7,23 @@ public class Konstanta {
     public static final String COL_REGISTRASI   = "registrasi";
     public static final String COL_RATINGS      = "ratings";
     public static final String COL_NOTIFIKASI   = "notifikasi";
+    public static final String COL_ADMIN        = "admin";
 
     // Role
     public static final String ROLE_PENYELENGGARA = "penyelenggara";
     public static final String ROLE_PESERTA       = "peserta";
+    public static final String ROLE_ADMIN = "admin";
 
     // Status registrasi
     public static final String STATUS_MENUNGGU  = "menunggu";
     public static final String STATUS_DISETUJUI = "disetujui";
     public static final String STATUS_DITOLAK   = "ditolak";
     public static final String STATUS_HADIR     = "hadir";
+
+    // Status admin event
+    public static final String EVENT_MENUNGGU_REVIEW  = "menunggu_review";
+    public static final String EVENT_DISETUJUI_ADMIN  = "disetujui_admin";
+    public static final String EVENT_DITOLAK_ADMIN    = "ditolak_admin";
 
     // Status event
     public static final String EVENT_UPCOMING      = "upcoming";

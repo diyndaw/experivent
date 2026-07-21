@@ -34,10 +34,10 @@ public class SplashActivity extends AppCompatActivity {
                 } else {
                     // Role tidak diketahui, kembali ke pilih role
                     FirebaseAuth.getInstance().signOut();
-                    startActivity(new Intent(this, PilihRoleActivity.class));
+                    startActivity(new Intent(this, AuthActivity.class));
                 }
             } else {
-                startActivity(new Intent(this, PilihRoleActivity.class));
+                startActivity(new Intent(this, AuthActivity.class));
             }
             finish();
         }, 1800);

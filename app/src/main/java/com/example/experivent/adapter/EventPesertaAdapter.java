@@ -62,9 +62,6 @@ public class EventPesertaAdapter extends RecyclerView.Adapter<EventPesertaAdapte
         if (!event.isBerbayar()) {
             holder.tvHarga.setText("🎟 Gratis");
             holder.tvHarga.setTextColor(context.getColor(R.color.status_berlangsung));
-        } else if (event.isEarlyBirdAktif()) {
-            holder.tvHarga.setText("🎟 " + Helper.formatRupiah(event.getHargaEarlyBird()) + " (Early Bird)");
-            holder.tvHarga.setTextColor(context.getColor(R.color.status_menunggu));
         } else {
             holder.tvHarga.setText("🎟 " + Helper.formatRupiah(event.getHargaTiket()));
             holder.tvHarga.setTextColor(context.getColor(R.color.status_disetujui));

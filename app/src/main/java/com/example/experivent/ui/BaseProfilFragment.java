@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
 import com.example.experivent.databinding.ActivityProfilBinding;
+import com.example.experivent.ui.auth.AuthActivity;
 import com.example.experivent.ui.auth.LoginActivity;
 import com.example.experivent.util.CloudinaryHelper;
 import com.example.experivent.util.Helper;
@@ -212,7 +213,7 @@ public abstract class BaseProfilFragment extends Fragment {
                             .getSharedPreferences(Konstanta.PREF_NAME,
                                     requireActivity().MODE_PRIVATE)
                             .edit().clear().apply();
-                    Intent intent = new Intent(requireContext(), LoginActivity.class);
+                    Intent intent = new Intent(requireContext(), AuthActivity.class);
                     intent.putExtra(Konstanta.KEY_ROLE, getRoleKonstanta());
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                             | Intent.FLAG_ACTIVITY_CLEAR_TASK);

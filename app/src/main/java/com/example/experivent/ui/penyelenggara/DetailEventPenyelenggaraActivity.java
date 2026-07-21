@@ -54,7 +54,7 @@ public class DetailEventPenyelenggaraActivity extends AppCompatActivity {
     private PesertaEventAdapter pesertaAdapter;
     private String filterStatus = "semua";
 
-    private View viewTabPeserta, viewTabStatistik, viewTabKeuangan, viewTabCoAdmin;
+    private View viewTabPeserta, viewTabStatistik, viewTabKeuangan;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,7 +85,6 @@ public class DetailEventPenyelenggaraActivity extends AppCompatActivity {
         viewTabPeserta   = inflater.inflate(R.layout.fragment_tab_peserta,   binding.frameContent, false);
         viewTabStatistik = inflater.inflate(R.layout.fragment_tab_statistik, binding.frameContent, false);
         viewTabKeuangan  = inflater.inflate(R.layout.fragment_tab_keuangan,  binding.frameContent, false);
-        viewTabCoAdmin   = inflater.inflate(R.layout.fragment_tab_coadmin,   binding.frameContent, false);
     }
 
     private void tampilkanTab(int pos) {
@@ -94,8 +93,7 @@ public class DetailEventPenyelenggaraActivity extends AppCompatActivity {
             case 0: binding.frameContent.addView(viewTabPeserta);   setupTabPeserta();   break;
             case 1: binding.frameContent.addView(viewTabStatistik); setupTabStatistik(); break;
             case 2: binding.frameContent.addView(viewTabKeuangan);  setupTabKeuangan();  break;
-            case 3: binding.frameContent.addView(viewTabCoAdmin);   setupTabCoAdmin();   break;
-            case 4: bukaEditEvent(); break;
+            case 3: bukaEditEvent(); break;
         }
     }
 
@@ -434,119 +432,6 @@ public class DetailEventPenyelenggaraActivity extends AppCompatActivity {
                         }
                     })).start();
         });
-    }
-
-    // ── TAB CO-ADMIN ──────────────────────────────────────────────
-    private void setupTabCoAdmin() {
-        if (viewTabCoAdmin.getParent() == null || event == null) return;
-        EditText etEmail = viewTabCoAdmin.findViewById(R.id.etEmailCoAdmin);
-        RecyclerView rv  = viewTabCoAdmin.findViewById(R.id.rvCoAdmin);
-        TextView tvEmpty = viewTabCoAdmin.findViewById(R.id.tvEmptyCoAdmin);
-
-        List<String> coAdminUids = event.getCoAdminUids() != null
-                ? event.getCoAdminUids() : new ArrayList<>();
-        List<String> namaList = new ArrayList<>();
-        List<String> uidList  = new ArrayList<>();
-
-        for (String uid : coAdminUids) {
-            db.collection(Konstanta.COL_USERS).document(uid).get()
-                    .addOnSuccessListener(doc -> {
-                        String nama = doc.getString("nama");
-                        namaList.add(nama != null ? nama : uid);
-                        uidList.add(uid);
-                        setupCoAdminRecycler(rv, tvEmpty, namaList, uidList);
-                    });
-        }
-        if (coAdminUids.isEmpty()) {
-            tvEmpty.setVisibility(View.VISIBLE);
-            rv.setVisibility(View.GONE);
-        }
-        viewTabCoAdmin.findViewById(R.id.btnTambahCoAdmin).setOnClickListener(v -> {
-            String email = etEmail.getText().toString().trim();
-            if (TextUtils.isEmpty(email)) { etEmail.setError("Masukkan email"); return; }
-            tambahCoAdmin(email, etEmail, rv, tvEmpty, namaList, uidList);
-        });
-    }
-
-    private void setupCoAdminRecycler(RecyclerView rv, TextView tvEmpty,
-                                      List<String> namaList, List<String> uidList) {
-        rv.setLayoutManager(new LinearLayoutManager(this));
-        rv.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            @Override @androidx.annotation.NonNull
-            public RecyclerView.ViewHolder onCreateViewHolder(
-                    @androidx.annotation.NonNull android.view.ViewGroup p, int t) {
-                View v = LayoutInflater.from(p.getContext())
-                        .inflate(android.R.layout.simple_list_item_2, p, false);
-                return new RecyclerView.ViewHolder(v) {};
-            }
-            @Override
-            public void onBindViewHolder(
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder h, int pos) {
-                ((TextView) h.itemView.findViewById(android.R.id.text1)).setText(namaList.get(pos));
-                ((TextView) h.itemView.findViewById(android.R.id.text2)).setText(uidList.get(pos));
-                h.itemView.setOnLongClickListener(lv -> {
-                    hapusCoAdmin(uidList.get(pos), namaList.get(pos),
-                            namaList, uidList, rv, tvEmpty);
-                    return true;
-                });
-            }
-            @Override public int getItemCount() { return namaList.size(); }
-        });
-        boolean kosong = namaList.isEmpty();
-        tvEmpty.setVisibility(kosong ? View.VISIBLE : View.GONE);
-        rv.setVisibility(kosong ? View.GONE : View.VISIBLE);
-    }
-
-    private void tambahCoAdmin(String email, EditText etEmail, RecyclerView rv, TextView tvEmpty,
-                               List<String> namaList, List<String> uidList) {
-        db.collection(Konstanta.COL_USERS)
-                .whereEqualTo("email", email)
-                .whereEqualTo("role", Konstanta.ROLE_PENYELENGGARA)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    if (snap.isEmpty()) { etEmail.setError("Akun penyelenggara tidak ditemukan"); return; }
-                    String uid = snap.getDocuments().get(0).getId();
-                    if (uidList.contains(uid)) {
-                        Toast.makeText(this, "Sudah menjadi co-admin", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    List<String> updatedUids = new ArrayList<>(
-                            event.getCoAdminUids() != null ? event.getCoAdminUids() : new ArrayList<>());
-                    updatedUids.add(uid);
-                    db.collection(Konstanta.COL_EVENTS).document(eventId)
-                            .update("coAdminUids", updatedUids)
-                            .addOnSuccessListener(unused -> {
-                                event.setCoAdminUids(updatedUids);
-                                String nama = snap.getDocuments().get(0).getString("nama");
-                                namaList.add(nama != null ? nama : uid);
-                                uidList.add(uid);
-                                etEmail.setText("");
-                                setupCoAdminRecycler(rv, tvEmpty, namaList, uidList);
-                                Toast.makeText(this, "Co-admin ditambahkan", Toast.LENGTH_SHORT).show();
-                            });
-                })
-                .addOnFailureListener(err -> etEmail.setError("Gagal mencari akun"));
-    }
-
-    private void hapusCoAdmin(String uid, String nama, List<String> namaList,
-                              List<String> uidList, RecyclerView rv, TextView tvEmpty) {
-        new AlertDialog.Builder(this)
-                .setTitle("Hapus Co-Admin")
-                .setMessage("Hapus " + nama + " dari co-admin?")
-                .setPositiveButton("Hapus", (d, w) -> {
-                    List<String> updatedUids = new ArrayList<>(event.getCoAdminUids());
-                    updatedUids.remove(uid);
-                    db.collection(Konstanta.COL_EVENTS).document(eventId)
-                            .update("coAdminUids", updatedUids)
-                            .addOnSuccessListener(unused -> {
-                                event.setCoAdminUids(updatedUids);
-                                int idx = uidList.indexOf(uid);
-                                if (idx >= 0) { namaList.remove(idx); uidList.remove(idx); }
-                                setupCoAdminRecycler(rv, tvEmpty, namaList, uidList);
-                                Toast.makeText(this, "Co-admin dihapus", Toast.LENGTH_SHORT).show();
-                            });
-                })
-                .setNegativeButton("Batal", null).show();
     }
 
     private void bukaEditEvent() {
