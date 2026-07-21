@@ -8,6 +8,7 @@ public class Konstanta {
     public static final String COL_RATINGS      = "ratings";
     public static final String COL_NOTIFIKASI   = "notifikasi";
     public static final String COL_ADMIN        = "admin";
+    public static final String EMAIL_ADMIN = "botanicology@gmail.com";
 
     // Role
     public static final String ROLE_PENYELENGGARA = "penyelenggara";

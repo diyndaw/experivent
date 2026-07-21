@@ -133,17 +133,19 @@ public class DashboardPenyelenggaraActivity extends AppCompatActivity {
                     String nama = doc.getString("nama");
                     if (nama != null) binding.tvHalo.setText("Halo, " + nama + "!");
 
-                    // Cek flag isAdmin
-                    Boolean adminFlag = doc.getBoolean("isAdmin");
-                    isAdmin = Boolean.TRUE.equals(adminFlag);
+                    // Cek apakah email login adalah admin
+                    String emailLogin = mAuth.getCurrentUser().getEmail();
+                    isAdmin = Konstanta.EMAIL_ADMIN.equals(emailLogin);
 
                     if (isAdmin) {
-                        // Tampilkan menu admin di bottom nav
                         binding.bottomNav.getMenu()
                                 .findItem(R.id.nav_admin)
                                 .setVisible(true);
-                        // Tampilkan badge/label admin di header
                         binding.tvTotalEvent.setText("✦ Botanicology Admin");
+                    } else {
+                        binding.bottomNav.getMenu()
+                                .findItem(R.id.nav_admin)
+                                .setVisible(false);
                     }
                 });
     }
