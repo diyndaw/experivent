@@ -225,6 +225,7 @@ public class DashboardPesertaActivity extends AppCompatActivity {
         binding.swipeRefresh.setRefreshing(true);
         semuaEvent.clear();
         db.collection(Konstanta.COL_EVENTS)
+                .whereEqualTo("statusAdmin", Konstanta.EVENT_DISETUJUI_ADMIN)
                 .orderBy("tanggalMulai", Query.Direction.ASCENDING)
                 .get()
                 .addOnSuccessListener(snap -> {

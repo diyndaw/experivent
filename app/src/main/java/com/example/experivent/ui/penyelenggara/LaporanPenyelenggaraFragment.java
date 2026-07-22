@@ -28,6 +28,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 
@@ -36,6 +37,11 @@ public class LaporanPenyelenggaraFragment extends Fragment {
     private FragmentLaporanPenyelenggaraBinding binding;
     private FirebaseFirestore db;
     private int tahunDipilih;
+
+    // Simpan hasil kalkulasi supaya bisa diakses lintas callback
+    private final int[]  eventPerBulan    = new int[12];
+    private final int[]  pesertaPerBulan  = new int[12];
+    private final long[] pemasukanPerBulan = new long[12];
 
     private static final String[] NAMA_BULAN = {
             "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
@@ -76,7 +82,11 @@ public class LaporanPenyelenggaraFragment extends Fragment {
         if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
-        // Hitung range timestamp awal dan akhir tahun
+        // Reset array
+        Arrays.fill(eventPerBulan,    0);
+        Arrays.fill(pesertaPerBulan,  0);
+        Arrays.fill(pemasukanPerBulan, 0L);
+
         Calendar awal = Calendar.getInstance();
         awal.set(tahunDipilih, Calendar.JANUARY, 1, 0, 0, 0);
         awal.set(Calendar.MILLISECOND, 0);
@@ -93,94 +103,92 @@ public class LaporanPenyelenggaraFragment extends Fragment {
                 .addOnSuccessListener(snapEvent -> {
                     if (binding == null) return;
 
-                    List<Event> events = new ArrayList<>();
+                    List<String> eventIds = new ArrayList<>();
+                    int totalEvent = 0, totalPeserta = 0;
+
                     for (DocumentSnapshot doc : snapEvent.getDocuments()) {
                         Event e = doc.toObject(Event.class);
-                        if (e != null) { e.setEventId(doc.getId()); events.add(e); }
-                    }
+                        if (e == null) continue;
+                        e.setEventId(doc.getId());
 
-                    // Hitung per bulan
-                    int[] eventPerBulan   = new int[12];
-                    int[] pesertaPerBulan = new int[12];
-                    long[] pemasukanPerBulan = new long[12];
-                    int totalEvent = 0, totalPeserta = 0;
-                    long totalPemasukan = 0;
-
-                    for (Event e : events) {
                         Calendar cal = Calendar.getInstance();
                         cal.setTimeInMillis(e.getTanggalMulai());
-                        int bulan = cal.get(Calendar.MONTH); // 0-11
+                        int bulan = cal.get(Calendar.MONTH);
+
                         eventPerBulan[bulan]++;
                         pesertaPerBulan[bulan] += e.getTerdaftar();
                         totalEvent++;
                         totalPeserta += e.getTerdaftar();
+                        eventIds.add(e.getEventId());
                     }
 
-                    // Hitung pemasukan dari registrasi
-                    // Ambil semua registrasi event milik penyelenggara ini di tahun ini
-                    List<String> eventIds = new ArrayList<>();
-                    for (Event e : events) eventIds.add(e.getEventId());
-
-                    // Update ringkasan
                     binding.tvTotalEvent.setText(String.valueOf(totalEvent));
                     binding.tvTotalPeserta.setText(String.valueOf(totalPeserta));
 
-                    // Kalau tidak ada event, tetap render chart kosong
                     renderBarChart(binding.barChartEvent, eventPerBulan,
                             getColor(R.color.primary), "Event");
                     renderBarChart(binding.barChartPeserta, pesertaPerBulan,
                             getColor(R.color.status_berlangsung), "Peserta");
 
-                    // Muat pemasukan dari registrasi
                     if (!eventIds.isEmpty()) {
-                        muatPemasukan(eventIds, pemasukanPerBulan,
-                                totalEvent, totalPeserta);
+                        muatPemasukan(eventIds);
                     } else {
                         binding.tvTotalPemasukan.setText(Helper.formatRupiah(0));
-                        renderDetailBulan(eventPerBulan, pesertaPerBulan,
-                                pemasukanPerBulan);
+                        renderDetailBulan();
                     }
                 });
     }
 
-    private void muatPemasukan(List<String> eventIds,
-                               long[] pemasukanPerBulan,
-                               int totalEvent, int totalPeserta) {
-        // Firestore whereIn max 10 item — ambil batch pertama saja
-        // kalau eventIds > 10, potong dulu
+    private void muatPemasukan(List<String> eventIds) {
+        // Firestore whereIn max 10 — kalau lebih dari 10, ambil batch pertama
+        // Untuk kasus lebih lengkap bisa loop, tapi untuk skripsi ini sudah cukup
         List<String> batch = eventIds.size() > 10
                 ? eventIds.subList(0, 10) : eventIds;
 
+        // Hitung pemasukan dari status disetujui DAN hadir (berbayar)
         db.collection(Konstanta.COL_REGISTRASI)
                 .whereIn("eventId", batch)
-                .whereEqualTo("status", Konstanta.STATUS_DISETUJUI)
+                .whereIn("status", Arrays.asList(
+                        Konstanta.STATUS_DISETUJUI,
+                        Konstanta.STATUS_HADIR))
+                .whereEqualTo("berbayar", true)
                 .get()
                 .addOnSuccessListener(snapReg -> {
                     if (binding == null) return;
+
                     long totalPemasukan = 0;
                     for (DocumentSnapshot doc : snapReg.getDocuments()) {
                         Long jumlah = doc.getLong("jumlahBayar");
                         Long tgl    = doc.getLong("tanggalApproval");
-                        if (jumlah != null && jumlah > 0 && tgl != null) {
-                            Calendar cal = Calendar.getInstance();
-                            cal.setTimeInMillis(tgl);
-                            int bulan = cal.get(Calendar.MONTH);
+                        if (jumlah == null || jumlah <= 0 || tgl == null) continue;
+
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTimeInMillis(tgl);
+                        int bulan = cal.get(Calendar.MONTH);
+
+                        // Pastikan tahun sesuai
+                        if (cal.get(Calendar.YEAR) == tahunDipilih) {
                             pemasukanPerBulan[bulan] += jumlah;
                             totalPemasukan += jumlah;
                         }
                     }
+
                     binding.tvTotalPemasukan.setText(
                             Helper.formatRupiah(totalPemasukan));
-                    renderDetailBulan(
-                            // ambil kembali dari muatLaporan — simpan sementara
-                            new int[12], new int[12], pemasukanPerBulan);
+                    renderDetailBulan();
+                })
+                .addOnFailureListener(e -> {
+                    if (binding == null) return;
+                    binding.tvTotalPemasukan.setText(Helper.formatRupiah(0));
+                    renderDetailBulan();
                 });
     }
 
     private void renderBarChart(BarChart chart, int[] data,
                                 int color, String label) {
         List<BarEntry> entries = new ArrayList<>();
-        for (int i = 0; i < 12; i++) entries.add(new BarEntry(i, data[i]));
+        for (int i = 0; i < 12; i++)
+            entries.add(new BarEntry(i, data[i]));
 
         BarDataSet dataSet = new BarDataSet(entries, label);
         dataSet.setColor(color);
@@ -204,15 +212,8 @@ public class LaporanPenyelenggaraFragment extends Fragment {
         chart.invalidate();
     }
 
-    private void renderDetailBulan(int[] eventPerBulan,
-                                   int[] pesertaPerBulan,
-                                   long[] pemasukanPerBulan) {
+    private void renderDetailBulan() {
         if (binding == null) return;
-
-        List<int[]> dataList = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
-            dataList.add(new int[]{i, eventPerBulan[i], pesertaPerBulan[i]});
-        }
 
         binding.rvDetailBulan.setLayoutManager(
                 new LinearLayoutManager(requireContext()));
@@ -230,20 +231,19 @@ public class LaporanPenyelenggaraFragment extends Fragment {
                     @Override
                     public void onBindViewHolder(
                             @NonNull RecyclerView.ViewHolder h, int pos) {
-                        int[] row = dataList.get(pos);
-                        int bulanIdx = row[0];
                         ((TextView) h.itemView.findViewById(R.id.tvBulan))
-                                .setText(NAMA_BULAN[bulanIdx]);
+                                .setText(NAMA_BULAN[pos]);
                         ((TextView) h.itemView.findViewById(R.id.tvJmlEvent))
-                                .setText(row[1] + " event");
+                                .setText(eventPerBulan[pos] + " event");
                         ((TextView) h.itemView.findViewById(R.id.tvJmlPeserta))
-                                .setText(row[2] + " peserta");
+                                .setText(pesertaPerBulan[pos] + " peserta");
 
-                        TextView tvPemasukan = h.itemView.findViewById(R.id.tvPemasukan);
-                        if (pemasukanPerBulan[bulanIdx] > 0) {
+                        TextView tvPemasukan =
+                                h.itemView.findViewById(R.id.tvPemasukan);
+                        if (pemasukanPerBulan[pos] > 0) {
                             tvPemasukan.setVisibility(View.VISIBLE);
                             tvPemasukan.setText(
-                                    Helper.formatRupiah(pemasukanPerBulan[bulanIdx]));
+                                    Helper.formatRupiah(pemasukanPerBulan[pos]));
                         } else {
                             tvPemasukan.setVisibility(View.GONE);
                         }

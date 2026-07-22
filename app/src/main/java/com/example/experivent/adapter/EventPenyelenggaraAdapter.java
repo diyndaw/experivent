@@ -89,6 +89,34 @@ public class EventPenyelenggaraAdapter extends RecyclerView.Adapter<EventPenyele
             if (listener != null) listener.onItemClick(event);
         });
 
+        // Badge status admin
+        String statusAdmin = event.getStatusAdmin();
+        if (statusAdmin == null || statusAdmin.isEmpty()) {
+            // Event baru belum di-review — tampilkan badge kuning
+            holder.tvStatusAdmin.setVisibility(View.VISIBLE);
+            holder.tvStatusAdmin.setText("⏳ Menunggu Review Admin");
+            holder.tvStatusAdmin.setBackgroundResource(R.drawable.bg_badge_upcoming);
+        } else {
+            switch (statusAdmin) {
+                case Konstanta.EVENT_DISETUJUI_ADMIN:
+                    holder.tvStatusAdmin.setVisibility(View.VISIBLE);
+                    holder.tvStatusAdmin.setText("✓ Disetujui Admin");
+                    holder.tvStatusAdmin.setBackgroundResource(R.drawable.bg_badge_berlangsung);
+                    break;
+                case Konstanta.EVENT_DITOLAK_ADMIN:
+                    holder.tvStatusAdmin.setVisibility(View.VISIBLE);
+                    holder.tvStatusAdmin.setText("✗ Ditolak Admin — Tap untuk lihat alasan");
+                    holder.tvStatusAdmin.setBackgroundResource(R.drawable.bg_badge_berakhir);
+                    break;
+                case Konstanta.EVENT_MENUNGGU_REVIEW:
+                    holder.tvStatusAdmin.setVisibility(View.VISIBLE);
+                    holder.tvStatusAdmin.setText("⏳ Menunggu Review Admin");
+                    holder.tvStatusAdmin.setBackgroundResource(R.drawable.bg_badge_upcoming);
+                    break;
+                default:
+                    holder.tvStatusAdmin.setVisibility(View.GONE);
+            }
+        }
     }
 
     @Override
@@ -96,7 +124,7 @@ public class EventPenyelenggaraAdapter extends RecyclerView.Adapter<EventPenyele
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imgBanner;
-        TextView tvStatus, tvNamaEvent, tvTanggal, tvLokasi, tvJumlahPeserta, tvRating;
+        TextView tvStatus, tvNamaEvent, tvTanggal, tvLokasi, tvJumlahPeserta, tvRating, tvStatusAdmin;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -107,6 +135,7 @@ public class EventPenyelenggaraAdapter extends RecyclerView.Adapter<EventPenyele
             tvLokasi        = itemView.findViewById(R.id.tvLokasi);
             tvJumlahPeserta = itemView.findViewById(R.id.tvJumlahPeserta);
             tvRating        = itemView.findViewById(R.id.tvRating);
+            tvStatusAdmin   = itemView.findViewById(R.id.tvStatusAdmin);
         }
     }
 }
